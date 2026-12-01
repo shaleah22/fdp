@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fractions, Decimals, Percents (24)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     Design: a math worksheet on graph paper.
+     Ink for the work, one violet accent for whatever is live,
+     pencil-crimson reserved for corrections, teal for "right".
+     ============================================================ */
+  :root{
+    --ground:#DBE2EA;  --paper:#FFFFFF;  --panel:#F4F7FA;
+    --ink:#16222E;     --ink-soft:#5C6C7C; --ink-faint:#96A4B2;
+    --rule:#2C4054;    --line:#DFE6ED;
+    --accent:#1E293B;  --accent-soft:#EEF2F6; --accent-line:#CBD5E1;
+    --ok:#0E8074;      --ok-soft:#E3F4F1;  --ok-line:#BCE2DB;
+    --pencil:#374151;  --pencil-soft:#EEF0F3;
+    --amber:#8A5A08;   --amber-soft:#FDF4E1; --amber-line:#EFDCB4;
+    --mono:'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans:'Lexend', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    /* one colour per form, used everywhere that form appears */
+    --f:#B91C1C; --f-soft:#FEEFEF; --f-line:#FCA5A5; --f-fill:#DC2626;
+    --d:#1D4ED8; --d-soft:#EAF1FF; --d-line:#93C5FD; --d-fill:#3B82F6;
+    --p:#15803D; --p-soft:#E8F8EE; --p-line:#86EFAC; --p-fill:#22C55E;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body, input, button { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "zero" 0, "ss01" 0, "ss02" 0; }
+  body {
+    font-family: var(--sans); color: var(--ink); background-color: var(--ground);
+    background-image:
+      linear-gradient(rgba(22,34,46,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(22,34,46,.05) 1px, transparent 1px);
+    background-size: 26px 26px;
+    display: flex; justify-content: center; align-items: flex-start;
+    min-height: 100vh; margin: 0; padding: 8px 14px 10px;
+  }
+  .container {
+    background: var(--paper); padding: 10px 22px 12px;
+    border: 1px solid rgba(22,34,46,.10); border-radius: 22px;
+    box-shadow: 0 1px 2px rgba(22,34,46,.06), 0 14px 40px -14px rgba(22,34,46,.22);
+    text-align: center; max-width: 1500px; width: 100%;
+  }
+
+  /* ---- top bar ---- */
+  .topbar {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 10px;
+  }
+  .levels { display: flex; flex-wrap: wrap; gap: 3px; background: var(--panel); border: 1px solid var(--line); padding: 4px; border-radius: 999px; }
+  .pill {
+    border: none; background: transparent; color: var(--ink-soft);
+    padding: 7px 15px; border-radius: 999px; font: 600 0.82rem var(--sans); cursor: pointer; white-space: nowrap;
+    transition: color .15s, background .15s;
+  }
+  .pill:hover { color: var(--ink); }
+  .pill.active { background: var(--paper); color: var(--accent); box-shadow: 0 1px 3px rgba(22,34,46,.16); }
+  .pill.toggle.active { background: var(--accent); color: #fff; }
+  .pill .kdot { display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: var(--k-fill); margin-right: 6px; vertical-align: .05em; }
+  .app-title { display: flex; align-items: center; gap: 8px; font: 700 1.15rem var(--sans); }
+  .app-title .k-f, .app-title .k-d, .app-title .k-p { color: var(--k); }
+  .app-title .sep { color: var(--ink-faint); font-weight: 500; }
+  .pill-div { width: 1px; align-self: stretch; background: var(--line); margin: 2px 5px; }
+  .stats { display: flex; gap: 14px; align-items: center; }
+  .stats > span {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font: 600 0.64rem var(--sans); letter-spacing: .11em; text-transform: uppercase; color: var(--ink-faint);
+  }
+  .stats b { font: 700 1.15rem var(--mono); color: var(--ink); letter-spacing: -.01em; }
+  .ghost-btn {
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink-soft);
+    padding: 8px 15px; border-radius: 10px; font: 600 0.8rem var(--sans); cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ---- header: the three forms, filled in as they are found ---- */
+  .problem-indicator { font: 700 clamp(1.35rem, 2.6vw, 1.8rem)/1.15 var(--mono); color: var(--ink); letter-spacing: -.015em; margin-bottom: 2px; }
+  .k-f { --k: var(--f); --k-soft: var(--f-soft); --k-line: var(--f-line); --k-fill: var(--f-fill); }
+  .k-d { --k: var(--d); --k-soft: var(--d-soft); --k-line: var(--d-line); --k-fill: var(--d-fill); }
+  .k-p { --k: var(--p); --k-soft: var(--p-soft); --k-line: var(--p-line); --k-fill: var(--p-fill); }
+  .trio-h { display: inline-flex; align-items: stretch; gap: .45em; }
+  .trio-h > .op { align-self: center; font-size: 1.1em; }
+  .hslot {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px;
+    min-width: 5.6em; padding: 4px 14px 6px; border-radius: 16px;
+    background: var(--k-soft); border: 3px solid var(--k-line); transition: background .2s, border-color .2s, box-shadow .2s;
+  }
+  .hlab { order: -1; font: 700 .8rem var(--sans); color: var(--k); white-space: nowrap; }
+  .hval { flex: 1; min-height: 2em; display: flex; align-items: center; justify-content: center; color: var(--k); }
+  .hslot.pending { background: var(--paper); border-style: dashed; }
+  .hslot.pending .hval { color: var(--k-line); }
+  .hslot.given { background: var(--k); border-color: var(--k); }
+  .hslot.given .hval, .hslot.given .hlab { color: #fff; }
+  .hslot.to { background: var(--paper); border: 3px dashed var(--k); box-shadow: 0 0 0 5px var(--k-soft); }
+  .hslot.to .hval { color: var(--k); }
+  .hslot.from:not(.given) { border-color: var(--k); }
+  .hslot.done { border-color: var(--k); }
+  .op { color: var(--ink-faint); margin: 0 .12em; }
+  /* ---- drag the fraction's numbers into the division house ---- */
+  .setup-table td { width: auto !important; height: 66px !important; }
+  .slot {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 150px; height: 52px; padding: 0 14px;
+    border: 2px dashed #C2CCD7; border-radius: 12px; background: var(--paper); color: var(--ink-faint);
+    font: 700 1.35rem var(--mono); cursor: pointer; user-select: none; transition: background .14s, border-color .14s, color .14s;
+  }
+  .slot .slot-label { font: 600 .78rem var(--sans); }
+  .slot.over { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .slot.filled { border-style: solid; border-color: var(--f-line); background: var(--f-soft); color: var(--f); }
+  .slot.bad { border-style: solid; border-color: var(--pencil); background: var(--pencil-soft); color: var(--pencil); }
+  .dnum { display: inline-block; padding: 0 .22em; border-radius: 9px; -webkit-user-select: none; user-select: none; transition: background .14s, color .14s, opacity .18s, box-shadow .14s; }
+  .dnum.grabbable { cursor: grab; background: #fff; color: var(--f); box-shadow: 0 3px 0 rgba(0,0,0,.22); min-width: 1.7em; text-align: center; padding: 1px .3em; margin: 2px 0; touch-action: none; }
+  .hslot.given:has(.dnum.grabbable) .frac { font-size: 1em; }
+  .hslot.given:has(.dnum.grabbable) { box-shadow: 0 0 0 5px var(--f-soft); }
+  .dnum.grabbable:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,.22); }
+  .dnum.grabbable:active { cursor: grabbing; }
+  .dnum.sel { background: var(--ink); color: #fff; }
+  .dnum.used { opacity: .3; background: transparent; color: #fff; box-shadow: none; cursor: default; }
+  .hslot.given .frac-bar { margin: 4px 0; }
+  /* ---- 30-question set ---- */
+  .setbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 18px; margin: -2px 0 8px; }
+  .setbar[hidden] { display: none; }
+  .set-dots { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .set-sec { display: inline-flex; gap: 3px; }
+  .sq { width: 26px; height: 26px; padding: 0; border-radius: 7px; background: var(--paper); border: 2px solid var(--k-line); cursor: pointer; transition: transform .12s;
+    font: 700 .72rem var(--sans); color: var(--k); display: inline-flex; align-items: center; justify-content: center; }
+  .sq.ok { color: #fff; }
+  .sq:hover { transform: scale(1.12); border-color: var(--k); }
+  .sq.over { border-radius: 50%; }
+  .sq.ok { background: var(--k-fill); border-color: var(--k-fill); }
+  .sq.miss { background: var(--k-soft); border-color: var(--k); }
+  .sq.skip { background: repeating-linear-gradient(45deg, var(--line) 0 3px, var(--paper) 3px 6px); border-color: var(--ink-faint); }
+  .sq.now { border-color: var(--k); box-shadow: 0 0 0 3px var(--k-soft); transform: scale(1.12); }
+  .set-text { font: 500 .9rem var(--sans); color: var(--ink-soft); }
+  .set-text b { color: var(--ink); }
+  .set-name { color: var(--k); font-weight: 700; }
+  .nav-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+  .qov { display: grid; grid-template-columns: repeat(3, auto); gap: 18px 30px; line-height: 1.15; font-family: var(--sans); }
+  .ov-name { font: 700 .5em var(--sans); color: var(--k); margin-bottom: 6px; text-align: left; }
+  .ov-row { display: flex; gap: 8px; }
+  .ov-tile {
+    position: relative; display: flex; align-items: center; justify-content: center; min-width: 3.6em; height: 3.4em; padding: .5em .5em 0;
+    font: 700 .62em var(--mono); color: var(--k); background: var(--paper); border: 2px solid var(--k-line); border-radius: 12px; cursor: pointer;
+    transition: transform .12s, box-shadow .12s;
+  }
+  .ov-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(22,34,46,.12); border-color: var(--k); }
+  .ov-tile .frac { font-size: .78em; }
+  .ov-tile .frac-bar { height: 2px; margin: 2px 0; }
+  .ov-n { position: absolute; top: 3px; left: 7px; font: 700 .62em var(--sans); color: var(--ink-soft); }
+  .ov-s { position: absolute; top: 2px; right: 6px; font: 700 .6em var(--sans); }
+  .ov-tile.ok { background: var(--k-fill); border-color: var(--k-fill); color: #fff; }
+  .ov-tile.ok .ov-n { color: rgba(255,255,255,.8); }
+  .ov-tile.miss { background: var(--k-soft); border-color: var(--k); }
+  .ov-tile.now { box-shadow: 0 0 0 4px var(--k-soft); border-color: var(--k); }
+  .sum-title { font: 700 1.6rem var(--sans); color: var(--ink); }
+  .summary { display: inline-flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 420px; line-height: 1.2; text-align: left; font-family: var(--sans); }
+  .sum-big { font: 700 3.2rem var(--sans); color: var(--ink); text-align: center; }
+  .sum-big small { font-size: .4em; color: var(--ink-soft); font-weight: 600; }
+  .sum-cap { font: 600 .9rem var(--sans); color: var(--ink-soft); text-align: center; margin: -4px 0 8px; }
+  .sum-row { display: grid; grid-template-columns: 10.5em 1fr 3.4em; align-items: center; gap: 12px; font-size: .62em; }
+  .sum-name { font-weight: 700; color: var(--k); }
+  .sum-bar { height: 14px; background: var(--k-soft); border: 1px solid var(--k-line); border-radius: 999px; overflow: hidden; }
+  .sum-bar span { display: block; height: 100%; background: var(--k-fill); }
+  .sum-num { font: 700 1em var(--mono); color: var(--ink); text-align: right; }
+  /* ---- turn in: the student code goes to the Google Form (same form as the other drills) ---- */
+  .turn-btn { font: 700 .9rem var(--sans); padding: 8px 18px; border-radius: 10px; border: 2px solid var(--ok); background: var(--ok); color: #fff; cursor: pointer; }
+  .turn-btn:hover { background: #0B6D63; }
+  .ti-modal { position: fixed; inset: 0; z-index: 150; background: rgba(15,23,42,.45); display: grid; place-items: center; padding: 16px; }
+  .ti-card { background: #fff; border: 2px solid var(--ok); border-radius: 16px; padding: 22px 26px; width: 100%; max-width: 600px; max-height: 94vh; overflow: auto; display: flex; flex-direction: column; gap: 12px; text-align: left; font-family: var(--sans); }
+  .ti-card h2 { margin: 0; font-size: 30px; color: var(--ok); }
+  .ti-sub { margin: 0; font-size: 17px; }
+  .ti-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .ti-q { display: inline-flex; align-items: center; justify-content: center; height: 32px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; color: #94a3b8; font: 700 14px var(--sans); cursor: pointer; }
+  .ti-q.done { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .ti-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; color: var(--ink-soft); }
+  .ti-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+  .ti-legend .ti-q { width: 22px; height: 22px; font-size: 11px; cursor: default; }
+  #tiForm { display: flex; flex-direction: column; gap: 8px; }
+  #tiForm[hidden] { display: none; }
+  #tiForm label { font-weight: 700; }
+  .ti-warn { background: var(--ok-soft); border-radius: 10px; padding: 8px 12px; font-size: 15px; }
+  #tiCode { font: 18px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .2em; text-transform: uppercase; max-width: 260px; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; }
+  #tiCode:focus { outline: 2px solid var(--ok); outline-offset: 1px; }
+  .ti-btn { font: 700 17px var(--sans); height: 48px; padding: 0 20px; border-radius: 10px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; align-self: flex-start; }
+  .ti-btn.primary { background: var(--d); border-color: var(--d); color: #fff; }
+  .ti-feedback { margin: 0; font-size: 17px; }
+  .ti-feedback:empty { display: none; }
+  .ti-feedback .ok { color: var(--ok); font-size: 22px; font-weight: 800; }
+  @media (max-width: 640px){ .ti-grid { grid-template-columns: repeat(6, 1fr); } }
+  /* a real-life example at the foot of the screen */
+  .reallife {
+    width: 100%; max-width: 900px; margin: 2px auto 0; min-height: 2.6rem;
+    display: flex; align-items: center; gap: 14px; text-align: left;
+    border-top: 1px dashed var(--line); padding: 8px 6px 0;
+    font: 500 clamp(.95rem, 1.4vw, 1.08rem)/1.45 var(--sans); color: var(--ink-soft);
+  }
+  .reallife .rl-tag { flex: none; font: 700 .64rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--amber); background: var(--amber-soft); border: 1px solid var(--amber-line); padding: 4px 10px; border-radius: 999px; }
+  .reallife b { color: var(--ink); }
+  .reallife .rl-num { font: 700 1em var(--mono); color: var(--ink); white-space: nowrap; }
+  .reallife .rl-num.k-f, .reallife .rl-num.k-d, .reallife .rl-num.k-p { color: var(--k); }
+  /* the conversion in progress, said in words */
+  .mission-wrap { min-height: 2.6rem; display: flex; justify-content: center; align-items: center; margin: 6px 0 2px; }
+  .mission {
+    display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px;
+    font: 600 clamp(1.05rem, 1.8vw, 1.3rem)/1.3 var(--sans); color: var(--ink);
+  }
+  .m-step { font: 700 .78rem var(--sans); color: var(--ink-soft); background: var(--panel); border: 1px solid var(--line); padding: 3px 11px; border-radius: 999px; }
+  .m-text { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35em; }
+  .m-word { color: var(--k); font-weight: 700; }
+  .m-to { color: #fff; background: var(--k-fill); padding: 1px 12px 2px; border-radius: 999px; font-weight: 700; }
+  .m-chip { display: inline-flex; align-items: center; font: 700 1.05em var(--mono); color: var(--k); background: var(--k-soft); border: 2px solid var(--k-line); border-radius: 10px; padding: 1px 10px; }
+  .m-chip .frac { font-size: .72em; }
+  .pop { animation: popIn .35s ease-out; }
+  @keyframes popIn { from { transform: scale(.94); opacity: .3; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+  .progress-rail { height: 3px; width: 100%; max-width: 460px; margin: 0 auto 7px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .container[data-to="f"] { --accent: var(--f); --accent-soft: var(--f-soft); --accent-line: var(--f-line); }
+  .container[data-to="d"] { --accent: var(--d); --accent-soft: var(--d-soft); --accent-line: var(--d-line); }
+  .container[data-to="p"] { --accent: var(--p); --accent-soft: var(--p-soft); --accent-line: var(--p-line); }
+  .container { transition: box-shadow .3s; border-top: 6px solid var(--accent); }
+  .progress-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .32s cubic-bezier(.4,0,.2,1); }
+
+  .drill-layout { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+  .prompt-text {
+    font: 600 clamp(1.02rem, 1.7vw, 1.28rem)/1.42 var(--sans); color: var(--ink);
+    min-height: 2.84em; max-width: 860px; display: flex; align-items: center; justify-content: center; text-align: center;
+  }
+
+  /* ---- the work itself ---- */
+  .measure-host { position: absolute; left: -99999px; top: 0; visibility: hidden; pointer-events: none; }
+  .work-wrap { position: relative; width: 100%; overflow: hidden; line-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px 12px; }
+  .work-area { font-size: 1.7rem; font-family: var(--mono); color: var(--ink); line-height: 1.2; display: inline-block; transform-origin: top center; }
+
+  .ld-table { display: inline-table; font-family: var(--mono); text-align: left; border-collapse: collapse; margin: 0 auto; color: var(--ink); }
+  .ld-table tr td { padding: 0; margin: 0; text-align: center; width: 34px; height: 34px; vertical-align: middle; color: var(--ink); }
+  .ld-divisor { text-align: right; padding-right: 9px !important; white-space: nowrap; }
+  .ld-house-top { border-top: 2.5px solid var(--rule); }
+  .ld-house-left { border-left: 2.5px solid var(--rule); padding-left: 9px !important; }
+  .ld-house-top.ld-house-left { border-top-left-radius: 11px; }
+  .ld-line-row td { height: 6px !important; vertical-align: top !important; }
+  .ld-line { border-bottom: 2.5px solid var(--rule); width: 100%; display: block; }
+  .hl { background-color: var(--accent-soft); border-radius: 6px; }
+  .ld-quot { color: var(--accent); font-weight: 700; }
+
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.02; }
+  .problem-indicator .frac { font-size: .8em; }
+  .frac-bar { display: block; align-self: stretch; height: 3px; min-width: 1.2em; background: currentColor; border-radius: 2px; margin: 5px 0; }
+
+  /* ---- the repeating-decimal bar ---- */
+  .qd { display: block; width: 100%; text-align: center; }
+  .barcell { -webkit-user-select: none; user-select: none; }
+  .barcell:not(.barred) { cursor: pointer; touch-action: none; }
+  .barcell.sel .qd { box-shadow: inset 0 3px 0 0 var(--accent); }
+  .barcell.barred .qd { box-shadow: inset 0 3px 0 0 var(--accent); }
+  .barcell.vanish { opacity: 0; transition: opacity .45s ease; }
+  .ov { text-decoration: overline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+  @keyframes drawArc { to { stroke-dashoffset: 0; } }
+  @keyframes fadeInArrow { to { opacity: 1; } }
+
+  /* ---- regrouping, written above the crossed-out digit ---- */
+  .ld-table tr.ld-tall td { height: 54px; vertical-align: bottom; padding-bottom: 4px !important; }
+  .ld-mark-cell { position: relative; }
+  .ld-mark { position: absolute; top: 3px; left: -6px; right: -6px; font-size: 0.52em; line-height: 1.15; color: var(--pencil); white-space: nowrap; font-weight: 700; }
+  .ld-mark .old { text-decoration: line-through; opacity: .5; margin-right: 2px; }
+  .ld-digit { display: inline-block; }
+  .struck { text-decoration: line-through; opacity: .4; }
+  .mark-input {
+    width: 34px; height: 24px; font-size: 0.92rem; text-align: center;
+    border: 2px solid var(--pencil); border-radius: 6px; outline: none; background: var(--paper);
+    font-family: var(--mono); padding: 0; color: var(--ink); font-weight: 700; vertical-align: middle;
+  }
+  .mark-input:focus { box-shadow: 0 0 0 3px rgba(55,65,81,.20); }
+
+  /* ---- inputs ---- */
+  .grid-input {
+    height: 32px; font-size: 1.3rem; text-align: center; border: 2px solid var(--accent); border-radius: 7px; outline: none;
+    background: var(--paper); font-family: var(--mono); padding: 0; margin: 0; color: var(--ink); font-weight: 600;
+  }
+  .general-input {
+    padding: 6px; font-size: 1.35rem; width: 180px; height: 52px; text-align: center;
+    border: 2px solid var(--accent); border-radius: 11px; outline: none; background: var(--paper);
+    box-shadow: 0 2px 7px color-mix(in srgb, var(--accent) 14%, transparent); font-family: var(--mono); color: var(--ink); font-weight: 600;
+  }
+  .grid-input:focus, .general-input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent); }
+  .input-panel { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 30px; width: 100%; }
+  .feedback { font: 600 0.96rem/1.4 var(--sans); min-height: 22px; max-width: 780px; }
+  .error { color: var(--pencil); }
+  .feedback.error::before { content: '\2715  '; color: var(--pencil); }
+  .success { color: var(--ok); }
+  .hint-line {
+    color: var(--amber); background: var(--amber-soft); border: 1px solid var(--amber-line);
+    border-radius: 11px; padding: 10px 15px; max-width: 780px; font: 600 0.9rem/1.45 var(--sans);
+  }
+  .answer-row { display: flex; align-items: center; gap: 8px; }
+  .unit-sign { font: 700 1.8rem var(--mono); color: var(--ink); }
+
+  /* choice buttons: place values and divisors */
+  .choices { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 760px; }
+  .choice-btn {
+    min-width: 92px; padding: 11px 18px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper);
+    font: 700 1.15rem var(--mono); color: var(--ink); cursor: pointer; transition: border-color .12s, color .12s, background .12s;
+  }
+  .choice-btn small { display: block; font: 600 .7rem var(--sans); letter-spacing: .06em; color: var(--ink-faint); margin-top: 2px; }
+  .choice-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .choice-btn.miss { border-color: var(--pencil); background: var(--pencil-soft); color: var(--pencil); }
+  .simplest-btn {
+    padding: 12px 26px; font: 700 1.05rem var(--sans); color: #fff; border: none; border-radius: 12px; cursor: pointer;
+    background: var(--ok); box-shadow: 0 2px 7px rgba(22,34,46,.16);
+  }
+  .simplest-btn:hover { background: #0B6D63; }
+
+  .ans-final { color: var(--ok); background: var(--ok-soft); border: 1px solid var(--ok-line); padding: 2px 12px; border-radius: 10px; }
+  .next-btn {
+    background: var(--accent); color: #fff; border: none; padding: 13px 30px; font: 700 1.02rem var(--sans); border-radius: 12px; cursor: pointer;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 30%, transparent); transition: transform .12s, box-shadow .12s;
+  }
+  .next-btn:hover { transform: translateY(-1px); box-shadow: 0 7px 18px color-mix(in srgb, var(--accent) 34%, transparent); }
+  .tiny { color: var(--ink-faint); font: 500 0.78rem var(--sans); }
+  :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; }
+
+  /* ---- place-value chart + fraction being built ---- */
+  .dfwork { display: inline-flex; flex-direction: column; align-items: center; gap: 14px; line-height: 1.2; }
+  .pv { border-collapse: collapse; }
+  .pv th { font: 600 .36em var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); padding: 0 .5em 4px; white-space: nowrap; }
+  .pv td { font: 700 1.25em var(--mono); width: 1.45em; height: 1.4em; text-align: center; border-top: 2px solid var(--line); }
+  .pv td.blank { color: transparent; }
+  .pv td.dot, .pv th.dot { width: .5em; padding: 0; border-top-color: transparent; }
+  .pv td.on { color: var(--accent); background: var(--accent-soft); }
+  .pv td.on-s { border-bottom-left-radius: 10px; }
+  .pv td.on-e { border-bottom-right-radius: 10px; }
+  .pv .pv-den { font: 600 .42em var(--mono); color: var(--ink-faint); padding-top: 3px; border: 0; height: auto; }
+  .fbuild { display: inline-flex; align-items: center; gap: .35em; font-weight: 700; }
+  .fbuild .lhs { color: var(--ink-soft); }
+  .slotv {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 1.9em; padding: 0 .3em; height: 1.45em;
+    border: 2px dashed #C2CCD7; border-radius: 9px; color: var(--ink-faint); background: var(--paper);
+  }
+  .slotv.filled { border: 2px solid transparent; color: var(--ink); background: transparent; }
+  .slotv.ask { border: 2px solid var(--accent); color: var(--accent); background: var(--accent-soft); }
+  /* the typing box, sitting in the fraction itself */
+  .slot-in {
+    font: inherit; font-weight: 700; color: var(--accent); text-align: center;
+    height: 1.45em; padding: 0 .15em; margin: 0; border: 2px solid var(--accent); border-radius: 9px;
+    background: var(--paper); outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  .slot-in:focus { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent); }
+  .slot-in.right { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); box-shadow: none; }
+  .readrow { display: flex; align-items: center; gap: .3em; font-weight: 700; }
+  .readrow .lhs { color: var(--ink-soft); }
+
+  /* ---- simplifying ---- */
+  .simp { display: inline-flex; flex-direction: column; align-items: center; gap: 12px; line-height: 1.2; }
+  .strail { display: flex; align-items: center; gap: .35em; font-size: .62em; color: var(--ink-soft); font-weight: 600; }
+  .strail .op { color: var(--accent); }
+  .srow { display: flex; align-items: center; gap: .4em; font-weight: 700; font-size: 1.15em; }
+  .srow .lhs { color: var(--ink-soft); }
+  .sop { display: flex; flex-direction: column; gap: 1.05em; font-size: .62em; color: var(--accent); }
+  .swhole { font-size: 1.35em; }
+
+  /* ---- decimal-point hops ---- */
+  .pct-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; line-height: 1.2; }
+  .hops { display: block; overflow: visible; }
+  .hops .dg { font: 700 30px var(--mono); fill: var(--ink); text-anchor: middle; }
+  .hops .dg.added { fill: var(--ok); }
+  .hops .ell { fill: var(--ink-faint); }
+  .hops .odot { fill: var(--ink-faint); }
+  .hops .odot.live { fill: var(--accent); }
+  .hops .ndot { fill: var(--accent); }
+  .hops .arc { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; }
+  .hops .ahead { fill: var(--accent); }
+  .hops .lead { opacity: .26; }
+  .hops.play .arc { stroke-dasharray: 90; stroke-dashoffset: 90; animation: drawArc .34s ease forwards; }
+  .hops.play .arc.a2 { animation-delay: .45s; }
+  .hops.play .ahead { opacity: 0; animation: fadeInArrow .12s ease forwards; animation-delay: .3s; }
+  .hops.play .ahead.a2 { animation-delay: .75s; }
+  .hops.play .ndot, .hops.play .added { opacity: 0; animation: fadeInArrow .2s ease forwards; animation-delay: .85s; }
+  .hops.play .lead { opacity: 1; animation: fadeLead .3s ease forwards; animation-delay: 1s; }
+  @keyframes fadeLead { to { opacity: .26; } }
+  .tapzone { cursor: pointer; }
+  .tapzone rect { fill: transparent; }
+  .tapzone .ghost { fill: var(--paper); stroke: var(--ink-faint); stroke-width: 1.6; stroke-dasharray: 3 3; transition: fill .12s, stroke .12s; }
+  .tapzone:hover .ghost, .tapzone:focus .ghost { stroke: var(--accent); fill: var(--accent-soft); stroke-dasharray: none; }
+  .tapzone.miss .ghost { stroke: var(--pencil); fill: var(--pencil-soft); stroke-dasharray: none; }
+  .tapzone:focus { outline: none; }
+  .pct-rule { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 14px; font: 600 .5em var(--sans); }
+  .pct-rule b { color: var(--accent); }
+  .pct-rule span { color: var(--ink-faint); letter-spacing: .06em; }
+
+  .pct-row { display: inline-flex; align-items: flex-end; font: 700 2.1rem/1 var(--mono); color: var(--ink); }
+  .pct-row .pc { display: inline-block; width: 1.05em; text-align: center; padding: 10px 0 4px; }
+  .pct-row .pc-dot { width: .6em; }
+  .pct-row .barcell .qd { padding-top: 8px; margin-top: -8px; }
+  .pct-row .bar-ell { color: var(--ink-faint); }
+  .bar-ell.vanish { opacity: 0; transition: opacity .45s ease; }
+
+  /* ---- finish: hundred grid ---- */
+  .recap { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px; line-height: 1.2; text-align: left; }
+  .rmodel { display: flex; align-items: center; gap: 14px; }
+  .rplus { font: 700 1.6rem var(--sans); color: var(--ink-faint); }
+  .hgrid { display: block; width: 150px; height: auto; }
+  .hgrid .c { stroke: var(--line); stroke-width: .6; fill: var(--paper); }
+  .hgrid .c.on, .hgrid .part { fill: var(--p-fill); }
+  .hgrid .c.on { stroke: rgba(255,255,255,.45); }
+  .hgrid .frame { fill: none; stroke: var(--ink); stroke-width: 2; }
+  .hgrid .bg { fill: var(--paper); }
+  .rline { display: flex; align-items: center; gap: .3em; font: 700 1.4rem var(--mono); white-space: nowrap; }
+  .rline .k-f, .rline .k-d, .rline .k-p { color: var(--k); }
+  .rline .frac { font-size: .9em; }
+  .rcap { font: 600 .72rem var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); margin-top: 8px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hops.play .arc, .hops.play .ahead, .hops.play .ndot, .hops.play .lead, .hops.play .added { animation-duration: .01s; animation-delay: 0s; }
+    .progress-fill { transition: none; }
+    .next-btn:hover { transform: none; }
+  }
+  @media (max-width: 640px) {
+    body { padding: 8px 8px 14px; }
+    .container { padding: 12px 12px 16px; border-radius: 18px; }
+    .topbar { justify-content: center; }
+    .levels { justify-content: center; border-radius: 16px; }
+    .pill { padding: 6px 11px; font-size: .76rem; }
+    .work-wrap { padding: 12px 8px; border-radius: 14px; }
+    .choice-btn { min-width: 76px; padding: 9px 12px; font-size: 1rem; }
+    .problem-indicator { font-size: 1.2rem; }
+    .trio-h { display: flex; width: 100%; gap: .25em; }
+    .hslot { flex: 1 1 0; min-width: 0; padding: 4px 6px 6px; border-width: 2px; border-radius: 12px; }
+    .hslot.to { border-width: 2px; box-shadow: 0 0 0 3px var(--k-soft); }
+    .hlab { font-size: .62rem; white-space: normal; text-align: center; }
+    .reallife { flex-direction: column; align-items: flex-start; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="topbar">
+    <div class="app-title" id="levels"></div>
+    <div class="stats">
+      <button class="turn-btn" id="turnBtn" type="button">Turn in</button>
+    </div>
+  </div>
+
+  <div class="setbar" id="setBar" hidden></div>
+  <div class="problem-indicator" id="problemIndicator"></div>
+  <div class="mission-wrap" id="partLabel"></div>
+  <div class="progress-rail" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="drill-layout">
+    <div class="prompt-text" id="promptText"></div>
+    <div class="work-wrap"><div class="work-area" id="workArea"></div><div class="work-area measure-host" id="measureArea" aria-hidden="true"></div></div>
+    <div class="input-panel" id="inputPanel"><div class="feedback" id="feedback"></div></div>
+    <div class="reallife" id="realLife"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Number strings (exact, no float error)
+   ============================================================ */
+function clean(s) {
+  if (s.indexOf('.') >= 0) { s = s.replace(/0+$/, ''); if (s.endsWith('.')) s = s.slice(0, -1); }
+  s = s.replace(/^0+(?=\d)/, '');
+  if (s === '' || s === '.') s = '0';
+  if (s.startsWith('.')) s = '0' + s;
+  return s;
+}
+function tidyNum(str){
+  if (typeof str !== 'string') return null;
+  str = str.replace(/[\s,%…]/g, '').replace(/\.{2,}$/, '');
+  if (!/^\d*\.?\d*$/.test(str) || str === '' || str === '.') return null;
+  if (str[0] === '.') str = '0' + str;
+  var p = str.split('.'), i = p[0], f = p[1] || '';
+  i = i.replace(/^0+(?=\d)/, ''); f = f.replace(/0+$/, '');
+  return f ? i + '.' + f : i;
+}
+/* move the decimal point k places (right when k > 0) */
+function pshift(str, k){
+  var p = str.split('.'), d = p[0] + (p[1] || ''), nd = p[0].length + k;
+  while (d.length < nd) d += '0';
+  while (nd < 1){ d = '0' + d; nd++; }
+  return tidyNum(d.slice(0, nd) + '.' + d.slice(nd));
+}
+/* does typed v match cand? a repeating answer may stop after any digit */
+function pctSame(v, cand, rep){
+  var a = tidyNum(v), c = tidyNum(cand);
+  if (a === null || c === null) return false;
+  if (!rep) return a === c;
+  var ap = a.split('.'), cp = c.split('.');
+  return ap[0] === cp[0] && !!ap[1] && (cp[1] || '').indexOf(ap[1]) === 0;
+}
+function gcdI(a, b){ a = Math.abs(a); b = Math.abs(b); while (b){ var t = a % b; a = b; b = t; } return a; }
+function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+var RULE = {
+  dp: { memo: 'Don’t Punch Rattlesnakes', path: 'Decimal → Percent → Right' },
+  pd: { memo: 'Puppies Deserve Love', path: 'Percent → Decimal → Left' }
+};
+var PLACES = [
+  { name: 'tenths', den: 10 }, { name: 'hundredths', den: 100 },
+  { name: 'thousandths', den: 1000 }, { name: 'ten-thousandths', den: 10000 }
+];
+
+/* ============================================================
+   Long-division engine (fraction -> decimal)
+   ============================================================ */
+function newRow(line) { return { line: !!line, cells: {} }; }
+function cloneRows(rows) {
+  return rows.map(r => {
+    const c = {};
+    for (const k in r.cells) c[k] = Object.assign({}, r.cells[k]);
+    return { line: r.line, tall: r.tall, cells: c };
+  });
+}
+
+var PLACE_NAMES = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions'];
+function placeOf(col, n) { return PLACE_NAMES[n - 1 - col] || 'left-hand'; }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function padLeft(s, n) { s = String(s); while (s.length < n) s = '0' + s; return s; }
+
+function needsRegroup(minuend, subtrahend) {
+  var m = String(minuend), s = padLeft(subtrahend, m.length), borrow = 0, need = false;
+  for (var i = m.length - 1; i >= 0; i--) {
+    var t = +m[i] - borrow, b = +s[i];
+    if (t < b) { need = true; borrow = 1; } else { borrow = 0; }
+  }
+  return need;
+}
+function easySub(minuend, subtrahend) {
+  var diff = minuend - subtrahend;
+  if (diff < 10) return true;
+  if (minuend < 20) return true;
+  if (minuend % 10 === 0 && diff < 20) return true;
+  return false;
+}
+function buildSubTasks(minuend, subtrahend) {
+  var m = String(minuend).split('').map(Number);
+  var s = padLeft(subtrahend, m.length).split('').map(Number);
+  var n = m.length, top = m.slice(), tasks = [];
+  for (var i = n - 1; i >= 0; i--) {
+    if (top[i] < s[i]) {
+      var j = i - 1;
+      while (j >= 0 && top[j] === 0) j--;
+      if (j >= 0) {
+        tasks.push({ type: 'regroup', col: j, value: top[j] - 1,
+          prompt: 'You cannot take ' + s[i] + ' from ' + top[i] + ' in the ' + placeOf(i, n) + ' column. Regroup: the ' + placeOf(j, n) + ' column hands over one group — what is left there?',
+          wrong: 'Not quite — that column hands over exactly one group, so it loses 1.' });
+        top[j] -= 1;
+        for (var k = j + 1; k < i; k++) {
+          tasks.push({ type: 'regroup', col: k, value: 9,
+            prompt: 'The ' + placeOf(k, n) + ' column had nothing to give, so it takes 10 from its left and passes one group to its right. What is left in the ' + placeOf(k, n) + ' column?',
+            wrong: 'Not quite — it takes in 10, then passes 1 along to the right.' });
+          top[k] = 9;
+        }
+        tasks.push({ type: 'regroup', col: i, value: top[i] + 10,
+          prompt: 'The ' + placeOf(i, n) + ' column receives 10 more. What is its value now?',
+          wrong: 'Not quite — add the 10 you just received to the digit already sitting there.' });
+        top[i] += 10;
+      }
+    }
+    tasks.push({ type: 'digit', col: i, value: top[i] - s[i],
+      prompt: cap(placeOf(i, n)) + ' column: ' + top[i] + ' − ' + s[i] + ' = ?',
+      wrong: 'Check that column again — use the regrouped value if you crossed one out.' });
+  }
+  return tasks;
+}
+
+/* Long-divide n by d, stopping after maxDec decimal places (worked out in advance). */
+function buildDivision(n, d, FR, maxDec) {
+  const D = d, N = String(n);
+  const steps = [];
+  const rows = [newRow(), newRow()];
+  rows[1].cells[0] = { t: String(D), cls: 'ld-divisor' };
+  const chars = N.split('');
+  chars.forEach((ch, i) => { rows[1].cells[i + 1] = { t: ch, cls: 'ld-house-top' + (i === 0 ? ' ld-house-left' : '') }; });
+  const dotCols = new Set();
+  function ensureRow(r) { while (rows.length <= r) rows.push(newRow()); return rows[r]; }
+  function put(r, c, t, cls) { ensureRow(r).cells[c] = { t: t, cls: cls || '' }; }
+  function colsFor(endCol, k) {
+    const out = []; let c = endCol;
+    while (out.length < k && c >= 1) { if (!dotCols.has(c)) out.push(c); c--; }
+    return out.reverse();
+  }
+  function snap(input, hl) {
+    const g = cloneRows(rows);
+    if (hl) hl.forEach(([r, c]) => { if (g[r] && g[r].cells[c]) g[r].cells[c].cls = (g[r].cells[c].cls || '') + ' hl'; });
+    if (input) {
+      while (g.length <= input.r) g.push(newRow());
+      g[input.r].cells[input.c] = { input: true, span: input.span || 1, maxlen: input.maxlen };
+    }
+    return g;
+  }
+
+  let cur = 0, curRow = 1, hasSub = false;
+  const decCols = [];
+  let qDigits = '', qDec = 0, dotInQuotient = false, dotInDividend = false;
+  let colCursor = chars.length, workCols = [];
+  const tallRows = {};
+  const queue = chars.map((ch, i) => ({ col: i + 1, ch: ch }));
+  let qi = 0, guard = 0;
+
+  while (guard++ < 90) {
+    if (qi >= queue.length) {
+      if (cur === 0) break;
+      if (qDec >= maxDec) break;
+      if (!dotInDividend) {
+        colCursor++; put(1, colCursor, '.', 'ld-house-top'); dotCols.add(colCursor); dotInDividend = true;
+        queue.push({ col: colCursor, ch: '.' });
+      }
+      colCursor++; put(1, colCursor, '0', 'ld-house-top');
+      queue.push({ col: colCursor, ch: '0', appended: true });
+    }
+    const item = queue[qi++];
+
+    if (item.ch === '.') {
+      steps.push({ kind: 'grid', mainGrid: true,
+        prompt: 'Bring the decimal point straight up into the answer — type a period ( . )',
+        answers: ['.'],
+        wrongMsg: function () { return 'Type a period ( . ) — nothing else goes in this spot.'; },
+        nudge: 'The decimal point in the answer sits directly above the one in the dividend.',
+        grid: snap({ r: 0, c: item.col, maxlen: 1 }, [[1, item.col]]) });
+      put(0, item.col, '.', 'ld-quot'); qDigits += '.'; dotInQuotient = true;
+      continue;
+    }
+
+    const dg = +item.ch;
+    if (hasSub) {
+      steps.push({ kind: 'grid', mainGrid: true,
+        prompt: item.appended ? 'No digits left — bring down a 0 from the dividend.' : 'Bring down the ' + dg + '.',
+        answers: [String(dg)],
+        wrongMsg: function () { return 'Not quite — copy that digit down exactly as it appears in the dividend.'; },
+        nudge: 'Bringing down means copying the next digit of the dividend to the right of what you just wrote.',
+        grid: snap({ r: curRow, c: item.col, maxlen: 1 }, [[1, item.col]].concat(workCols.map(c => [curRow, c]))) });
+      put(curRow, item.col, String(dg));
+      workCols = workCols.concat([item.col]);
+    } else {
+      workCols = workCols.concat([item.col]);
+    }
+
+    cur = cur * 10 + dg;
+    const q = Math.floor(cur / D);
+    if (q === 0 && qDigits === '' && qi < chars.length) continue;
+
+    const curVal = cur;
+    steps.push({ kind: 'grid', mainGrid: true,
+      prompt: 'How many times does ' + D + ' fit into ' + curVal + '?',
+      answers: [String(q)],
+      wrongMsg: function (v) {
+        const k = parseInt(v, 10);
+        if (isNaN(k) || k < 0) return 'Type a single digit from 0 to 9.';
+        const p = k * D;
+        if (p > curVal) return D + ' × ' + k + ' = ' + p + ', which is bigger than ' + curVal + '. Try again with a smaller number.';
+        if (curVal - p >= D) return D + ' × ' + k + ' = ' + p + ', and that leaves ' + (curVal - p) + ' — still enough for at least one more ' + D + '. Try again with a bigger number.';
+        return D + ' × ' + k + ' = ' + p + '. Check that against ' + curVal + ' and try again.';
+      },
+      nudge: 'Count up by ' + D + ' and stop just before you pass ' + curVal + '. The number of steps you took is the digit.',
+      grid: snap({ r: 0, c: item.col, maxlen: 1 }, [[1, 0]].concat(workCols.map(c => [curRow, c]))) });
+    put(0, item.col, String(q), 'ld-quot');
+    qDigits += String(q);
+    if (dotInQuotient) { qDec++; decCols.push(item.col); }
+
+    if (q > 0) {
+      const prod = q * D, ps = String(prod);
+      const pcols = colsFor(item.col, ps.length);
+      const prow = curRow + 1, lrow = curRow + 2, drow = curRow + 3;
+      ensureRow(drow);
+      rows[lrow].line = true;
+      steps.push({ kind: 'grid', mainGrid: true,
+        prompt: 'What is ' + D + ' × ' + q + '? Write the product underneath.',
+        answers: [ps],
+        wrongMsg: (function (prodVal, dVal, qVal) {
+          return function (v) {
+            const k = parseInt(v, 10);
+            if (isNaN(k)) return 'Not quite — write the product as digits.';
+            if (k > prodVal) return 'That is too big for ' + dVal + ' × ' + qVal + '. Check each digit and any tens you carried.';
+            return 'That is too small for ' + dVal + ' × ' + qVal + '. Check each digit and any tens you carried.';
+          };
+        })(prod, D, q),
+        nudge: 'Multiply ' + D + ' by ' + q + ' one digit at a time, right to left, adding on any tens you carried.',
+        grid: snap({ r: prow, c: pcols[0], span: item.col - pcols[0] + 1, maxlen: ps.length }, workCols.map(c => [curRow, c])) });
+      if (pcols[0] - 1 >= 0) put(prow, pcols[0] - 1, '−');
+      ps.split('').forEach((ch, i) => put(prow, pcols[i], ch));
+      for (let c = pcols[0]; c <= item.col; c++) ensureRow(lrow).cells[c] = { line: true };
+
+      const diff = cur - prod, dstr = String(diff);
+      const dcols = colsFor(item.col, dstr.length);
+      const regroup = false;   /* no column-by-column regrouping: the student just writes the difference */
+      const subHl = workCols.map(c => [curRow, c]).concat(pcols.map(c => [prow, c]));
+      if (regroup) {
+        const nn = String(cur).length;
+        const minCols = workCols.slice(workCols.length - nn);
+        const lead = nn - dstr.length;
+        const tasks = [];
+        buildSubTasks(cur, prod).forEach(function (t) {
+          if (t.type === 'digit' && t.col < lead) return;
+          tasks.push({ type: t.type, row: t.type === 'regroup' ? curRow : drow, col: minCols[t.col], value: t.value,
+            maxlen: String(t.value).length, prompt: t.prompt, wrong: t.wrong });
+        });
+        tallRows[curRow] = true;
+        steps.push({ kind: 'sub', mainGrid: true,
+          prompt: 'Subtract ' + cur + ' − ' + prod + ', one column at a time.',
+          workRow: curRow, tasks: tasks,
+          nudge: 'Start at the ones column on the right. If the top digit is too small, take one group from the column to its left and write the new values in above.',
+          grid: snap(null, subHl) });
+      } else {
+        steps.push({ kind: 'grid', mainGrid: true,
+          prompt: 'Subtract: ' + cur + ' − ' + prod,
+          answers: [dstr],
+          wrongMsg: function () { return 'Not quite — subtract the ones column first, then work left one column at a time.'; },
+          nudge: easySub(cur, prod) ? 'Count up from ' + prod + ' to ' + cur + ' — how far apart are they?' : 'Line the numbers up by place value and subtract column by column, starting on the right.',
+          grid: snap({ r: drow, c: dcols[0], span: item.col - dcols[0] + 1, maxlen: dstr.length }, subHl) });
+      }
+      dstr.split('').forEach((ch, i) => put(drow, dcols[i], ch));
+      cur = diff; curRow = drow; hasSub = true; workCols = dcols;
+    }
+  }
+
+  let answer = clean(qDigits), answerHtml = answer;
+  if (FR.repeating) {
+    const lastRem = cur;
+    const pre = FR.digits.slice(0, FR.repeatStart).join('');
+    const rep = FR.digits.slice(FR.repeatStart).join('');
+    steps.push({ kind: 'bar', mainGrid: true,
+      prompt: 'The remainder ' + lastRem + ' came back, so this decimal repeats forever. Drag across the digits that repeat to draw the bar — just their first copy.',
+      cols: decCols, start: FR.repeatStart, len: FR.period,
+      nudge: 'Find the shortest block of digits that keeps coming back, and bar the very first copy of it. Everything after that copy is the same block over again, so it does not get written.',
+      grid: cloneRows(rows) });
+    for (let i = FR.repeatStart + FR.period; i < decCols.length; i++) delete rows[0].cells[decCols[i]];
+    for (let i = FR.repeatStart; i < FR.repeatStart + FR.period && i < decCols.length; i++) {
+      const bc = rows[0].cells[decCols[i]];
+      if (bc) { bc.bar = i; bc.cls = (bc.cls || '') + ' barred'; }
+    }
+    answer = '0.' + pre + rep.split('').map(function (ch) { return ch + '̅'; }).join('');
+    answerHtml = '0.' + pre + '<span class="ov">' + rep + '</span>';
+  }
+
+  const finalGrid = cloneRows(rows);
+  function applyTall(g) { for (const r in tallRows) if (g[r]) g[r].tall = true; }
+  steps.forEach(function (s) { if (s.mainGrid && s.grid) applyTall(s.grid); });
+  applyTall(finalGrid);
+  return { steps: steps, answer: answer, answerHtml: answerHtml, finalGrid: finalGrid, tooLong: guard >= 90 };
+}
+
+/* Long-divide n by d in advance: does it stop, and where does the repeat start? */
+function expandFrac(n, d){
+  var digits = [], seen = {}, r = n % d, start = -1, guard = 0;
+  while (r !== 0 && guard++ < 64){
+    if (seen[r] !== undefined){ start = seen[r]; break; }
+    seen[r] = digits.length; r *= 10;
+    digits.push(Math.floor(r / d)); r %= d;
+  }
+  return { digits: digits, repeatStart: start };
+}
+var FRAC_TERM = { 2: [], 3: [], 4: [], 5: [] }, FRAC_REP = [];
+(function buildFracPool(){
+  for (var d = 2; d <= 40; d++){
+    for (var n = 1; n < d; n++){
+      if (gcdI(n, d) !== 1) continue;
+      var e = expandFrac(n, d);
+      if (e.repeatStart < 0){
+        var L = e.digits.length;
+        if (L >= 2 && L <= 5) FRAC_TERM[L].push({ n:n, d:d, digits:e.digits, repeatStart:-1, period:0 });
+      } else {
+        var prefix = e.repeatStart, period = e.digits.length - e.repeatStart;
+        if (period > 2 || prefix > 2) continue;
+        var shown = prefix + period * 2;
+        if (shown > 6) continue;
+        FRAC_REP.push({ n:n, d:d, digits:e.digits, repeatStart:prefix, period:period, shown:shown });
+      }
+    }
+  }
+})();
+/* no "dumb easy" benchmarks: halves, thirds, quarters, fifths and tenths are left out */
+var EASY_DEN = [2, 3, 4, 5, 10];
+function notEasy(f){ return EASY_DEN.indexOf(f.d) < 0; }
+function pickFraction(allowRep){
+  if (allowRep && Math.random() < 0.3){
+    var wantP = Math.random() < 0.6 ? 1 : 2;
+    var reps = FRAC_REP.filter(notEasy);
+    var pool = reps.filter(function(f){ return f.period === wantP; });
+    return pick(pool.length ? pool : reps);
+  }
+  var L = pick([2, 2, 2, 3, 3, 3, 3, 4, 4, 5]);
+  var terms = FRAC_TERM[L].filter(notEasy);
+  return pick(terms.length ? terms : FRAC_TERM[3].filter(notEasy));
+}
+/* the same rule for decimals and percents: T thousandths simplify to a denominator of 2, 4, 5 or 10, or nothing at all */
+function easyT(T){ return T === 0 || EASY_DEN.indexOf(1000 / gcdI(T, 1000)) >= 0; }
+function divisionFor(allowRep){
+  for (var t = 0; t < 300; t++){
+    var f = pickFraction(allowRep), repeating = f.repeatStart >= 0;
+    var p = buildDivision(f.n, f.d, { digits: f.digits, repeatStart: f.repeatStart, period: f.period, repeating: repeating },
+                          repeating ? f.shown : f.digits.length);
+    if (p.tooLong || p.steps.length > 30 || p.steps.length < 7 || p.finalGrid.length > 14) continue;
+    return { f: f, p: p };
+  }
+  var f0 = { n:3, d:8, digits:[3,7,5], repeatStart:-1, period:0 };
+  return { f: f0, p: buildDivision(3, 8, { digits:[3,7,5], repeatStart:-1, period:0, repeating:false }, 3) };
+}
+
+/* ============================================================
+   Drawing helpers
+   ============================================================ */
+function fracH(a, b){ return '<span class="frac"><span>' + a + '</span><span class="frac-bar"></span><span>' + b + '</span></span>'; }
+function mixedH(W, inner){ return W ? '<span class="mixed-h"><span>' + W + '</span>' + inner + '</span>' : inner; }
+
+/* ---- the decimal point hopping two places ----
+   The digits sit in a row of cells with two empty cells on each side,
+   so there is room to hop either way without giving the direction away.
+   After the hop, placeholder zeros fill any empty cells it passed.      */
+var HCW = 34, HM = 18, HPAD = 2;
+function hopModel(intD, fracD, k, rep){
+  var digits = (intD + fracD).split(''), n = digits.length;
+  var cells = n + HPAD * 2 + (rep ? 1 : 0);
+  var od = HPAD + intD.length, nd = od + k;
+  var val = {}, fill = {}, lead = {}, c;
+  digits.forEach(function(d, i){ val[HPAD + i] = d; });
+  if (k > 0){ for (c = HPAD + n; c < nd; c++) fill[c] = '0'; }
+  else if (nd <= HPAD){ for (c = nd - 1; c < HPAD; c++) fill[c] = '0'; }
+  var after = Object.assign({}, val, fill);
+  for (c = 0; c < nd - 1; c++){ if (after[c] === undefined) continue; if (after[c] === '0') lead[c] = true; else break; }
+  if (!rep) for (c = cells - 1; c >= nd; c--){ if (after[c] === undefined) continue; if (after[c] === '0') lead[c] = true; else break; }
+  return { val: val, fill: fill, lead: lead, od: od, nd: nd, cells: cells, n: n, rep: rep, k: k };
+}
+function hopSVG(m, state){
+  var W = HCW, M = HM, base = 44, H = 100, w = M * 2 + m.cells * W;
+  var gx = function(b){ return M + b * W; };
+  var moved = state !== 'ready', s = '', c;
+  for (c = 0; c < m.cells; c++){
+    var v = m.val[c], cls = 'dg';
+    if (moved && m.fill[c] !== undefined){ v = m.fill[c]; cls += ' added'; }
+    if (v === undefined) continue;
+    if (moved && m.lead[c]) cls += ' lead';
+    s += '<text class="' + cls + '" x="' + (gx(c) + W / 2) + '" y="' + base + '">' + v + '</text>';
+  }
+  if (m.rep) s += '<text class="dg ell" x="' + (gx(HPAD + m.n) + W / 2) + '" y="' + base + '">…</text>';
+  s += '<circle class="odot' + (moved ? '' : ' live') + '" cx="' + gx(m.od) + '" cy="' + (base - 3) + '" r="' + (moved ? 4 : 6) + '"/>';
+  if (moved){
+    var dir = m.k > 0 ? 1 : -1;
+    for (var h = 0; h < 2; h++){
+      var a = gx(m.od + h * dir), b = gx(m.od + (h + 1) * dir), mid = (a + b) / 2;
+      s += '<path class="arc a' + (h + 1) + '" d="M' + a + ' ' + (base + 10) + ' Q' + mid + ' ' + (base + 46) + ' ' + b + ' ' + (base + 12) + '"/>'
+        +  '<polygon class="ahead a' + (h + 1) + '" points="' + (b - 5) + ',' + (base + 19) + ' ' + b + ',' + (base + 9) + ' ' + (b + 5) + ',' + (base + 19) + '"/>';
+    }
+    s += '<circle class="ndot" cx="' + gx(m.nd) + '" cy="' + (base - 3) + '" r="6"/>';
+  }
+  if (state === 'ready'){
+    for (var bb = 0; bb <= m.cells; bb++){
+      if (bb === m.od) continue;
+      if (m.rep && bb > HPAD + m.n) continue;
+      s += '<g class="tapzone" data-b="' + bb + '" tabindex="0" role="button" aria-label="Put the decimal point in gap ' + bb + '">'
+        +  '<rect x="' + (gx(bb) - 13) + '" y="4" width="26" height="' + (base + 30) + '" rx="8"/>'
+        +  '<circle class="ghost" cx="' + gx(bb) + '" cy="' + (base - 3) + '" r="6"/></g>';
+    }
+  }
+  return '<svg class="hops ' + state + '" width="' + w + '" height="' + H + '" viewBox="0 0 ' + w + ' ' + H
+    + '" role="img" aria-label="The decimal point hops two places ' + (m.k > 0 ? 'right' : 'left') + '">' + s + '</svg>';
+}
+function ruleHtml(dir){
+  var R = dir > 0 ? RULE.dp : RULE.pd;
+  return '<div class="pct-rule"><b>' + R.memo + '</b><span>' + R.path + '</span></div>';
+}
+
+/* hundred grid and stacked wholes */
+function gridSVG(h){
+  var full = Math.floor(h + 1e-9), part = h - full, cells = '';
+  for (var i = 0; i < 100; i++){
+    var x = (i % 10) * 10, y = Math.floor(i / 10) * 10;
+    cells += '<rect class="c' + (i < full ? ' on' : '') + '" x="' + x + '" y="' + y + '" width="10" height="10"/>';
+    if (i === full && part > 1e-6) cells += '<rect class="part" x="' + x + '" y="' + y + '" width="' + (10 * part).toFixed(2) + '" height="10"/>';
+  }
+  return '<svg class="hgrid" viewBox="-1 -1 102 102">' + cells + '<rect class="frame" x="0" y="0" width="100" height="100"/></svg>';
+}
+function deckSVG(W){
+  var L = Math.min(W, 4), off = 6, ext = off * (L - 1), cells = '', layers = '';
+  for (var i = 0; i < 100; i++) cells += '<rect class="c on" x="' + (i % 10) * 10 + '" y="' + Math.floor(i / 10) * 10 + '" width="10" height="10"/>';
+  for (i = 0; i < L; i++) layers += '<g transform="translate(' + off * (L - 1 - i) + ' ' + off * i + ')"><rect class="bg" x="0" y="0" width="100" height="100"/>' + cells + '<rect class="frame" x="0" y="0" width="100" height="100"/></g>';
+  return '<svg class="hgrid" style="width:' + Math.round(150 * (100 + ext) / 100) + 'px" viewBox="-1 -1 ' + (102 + ext) + ' ' + (102 + ext) + '">' + layers + '</svg>';
+}
+
+/* place-value chart: whole digits, the point, then tenths/hundredths/thousandths */
+function pvChart(W, fd, showDen, hl){
+  /* hl: 'w' lights the whole number, 'frac' every digit after the point, 'last' just the last digit */
+  var wd = String(W).split(''), cols = Math.max(3, fd.length), head = '', body = '', den = '';
+  var on = function(isOn, first, end){ return isOn ? ' on' + (first ? ' on-s' : '') + (end ? ' on-e' : '') : ''; };
+  wd.forEach(function(d, i){
+    head += '<th>' + PLACE_NAMES[wd.length - 1 - i] + '</th>';
+    body += '<td class="' + on(hl === 'w', i === 0, i === wd.length - 1) + '">' + d + '</td>';
+    den += '<td class="pv-den"></td>';
+  });
+  head += '<th class="dot"></th>'; body += '<td class="dot">.</td>'; den += '<td class="pv-den dot"></td>';
+  for (var i = 0; i < cols; i++){
+    var has = i < fd.length, last = i === fd.length - 1;
+    var lit = has && (hl === 'frac' || (hl === 'last' && last));
+    head += '<th>' + PLACES[i].name + '</th>';
+    body += '<td class="' + (has ? on(lit, hl === 'last' || i === 0, last) : 'blank') + '">' + (has ? fd[i] : '0') + '</td>';
+    den += '<td class="pv-den">' + (showDen ? PLACES[i].den : '') + '</td>';
+  }
+  return '<table class="pv"><tr>' + head + '</tr><tr>' + body + '</tr>' + (showDen ? '<tr>' + den + '</tr>' : '') + '</table>';
+}
+/* the answer is typed right where it belongs: in the box being asked about */
+function slotW(chars){ return Math.max(2.2, chars * 0.72 + 0.9).toFixed(2); }
+function inp(chars, mode){
+  var w = slotW(chars);
+  return '<input type="text" id="slotInput" class="slot-in" autocomplete="off" inputmode="' + (mode || 'numeric') + '" aria-label="Answer" style="width:' + w + 'em">';
+}
+/* "0.375 = [?] / [?]" with the slot being asked about holding the input */
+function buildHtml(lhs, W, vals, ask, chars){
+  var slot = function(key){
+    var v = vals[key], on = ask === key;
+    if (on) return inp(key === 'w' ? 2 : chars);
+    return '<span class="slotv' + (v != null ? ' filled' : '') + '"' + (v != null ? '' : ' style="min-width:' + slotW(key === 'w' ? 2 : chars) + 'em"') + '>' + (v != null ? v : '?') + '</span>';
+  };
+  return '<div class="fbuild"><span class="lhs">' + lhs + '</span><span class="op">=</span>'
+    + (W ? slot('w') : '')
+    + '<span class="frac">' + slot('t') + '<span class="frac-bar"></span>' + slot('b') + '</span></div>';
+}
+
+/* ============================================================
+   Step builders
+   ============================================================ */
+
+/* decimal -> fraction: whole number, digits on top, place value on the bottom, simplify */
+function dfSteps(D, W, part, intro){
+  var fs = D.split('.')[1] || '', L = fs.length, top = parseInt(fs, 10), bot = Math.pow(10, L), fd = fs.split('');
+  var last = fd[L - 1], steps = [], pre = intro ? intro + ' ' : '';
+  var work = function(ask, vals, den, hl){ return '<div class="dfwork">' + pvChart(W, fd, den, hl) + buildHtml(D, W, vals, ask, String(bot).length) + '</div>'; };
+  if (W){
+    steps.push({ kind: 'text', part: part, inline: true,
+      prompt: pre + 'The whole number stays whole. What whole number goes in front of the fraction?',
+      answers: [String(W)], accept: function(v){ return tidyNum(v) === String(W); },
+      wrongMsg: function(){ return 'It is the number to the left of the decimal point.'; },
+      nudge: 'Everything to the left of the point is the whole number. It sits beside the fraction.',
+      html: work('w', {}, false, 'w') });
+    pre = '';
+  }
+  steps.push({ kind: 'text', part: part, inline: true,
+    prompt: pre + 'Everything after the decimal point goes on top. What number goes on top?',
+    answers: [String(top)], accept: function(v){ return tidyNum(v) === String(top); },
+    wrongMsg: function(v){
+      var t = tidyNum(v);
+      if (t === tidyNum(D) || (t && t.indexOf('.') >= 0)) return 'Just the digits after the point — no decimal point on top.';
+      if (W && t === String(W)) return 'That is the whole number. The top gets the digits after the point.';
+      if (t === String(bot)) return 'That is a place value. It goes on the bottom.';
+      return 'Not quite — read all the digits after the point as one number.';
+    },
+    nudge: 'Read all the digits after the point together as one number. Zeros at the front do not change it.',
+    html: work('t', { w: W }, false, 'frac') });
+  steps.push({ kind: 'text', part: part, inline: true,
+    prompt: 'The last digit, ' + last + ', sits in one of the columns. Which place value goes on the bottom?',
+    answers: [String(bot)], accept: function(v){ return tidyNum(v) === String(bot); },
+    wrongMsg: function(v){
+      var t = tidyNum(v), p = PLACES.filter(function(x){ return String(x.den) === t; })[0];
+      if (p) return t + ' is the ' + p.name + ' column. The last digit, ' + last + ', is in a different column.';
+      return 'The bottom is a place value: 10, 100 or 1000. Use the one under the last digit.';
+    },
+    nudge: 'Find the column the last digit sits in. Tenths → 10, hundredths → 100, thousandths → 1000.',
+    html: work('b', { w: W, t: top }, true, 'last') });
+  steps.push({ kind: 'simp', part: part, n: top, d: bot, W: W, lhs: D, reveal: 'f' });
+  return steps;
+}
+
+/* whole-number percent -> fraction over 100, then simplify */
+function pfSteps(P, part){
+  var p = +P;
+  return [
+    { kind: 'text', part: part, inline: true,
+      prompt: 'Percent means “out of 100”. What number goes on top?',
+      answers: [P], accept: function(v){ return tidyNum(v) === P; },
+      wrongMsg: function(v){ return tidyNum(v) === '100' ? 'The 100 goes on the bottom.' : 'Not quite — the percent number itself goes on top.'; },
+      nudge: P + '% means ' + P + ' out of 100.',
+      html: '<div class="dfwork">' + buildHtml(P + '%', 0, {}, 't', 3) + '</div>' },
+    { kind: 'text', part: part, inline: true,
+      prompt: 'Percent means “out of 100”. What goes on the bottom?',
+      answers: ['100'], accept: function(v){ return tidyNum(v) === '100'; },
+      wrongMsg: function(){ return 'Per-cent means per hundred.'; },
+      nudge: 'A percent is always out of the same number: the one with two zeros.',
+      html: '<div class="dfwork">' + buildHtml(P + '%', 0, { t: p }, 'b', 3) + '</div>' },
+    { kind: 'simp', part: part, n: p, d: 100, W: 0, lhs: P + '%', reveal: 'f' }
+  ];
+}
+
+/* the point hops: tap where it lands, then read the new number */
+function hopSteps(opts){
+  /* opts: { intD, fracD, k, rep, fromText, target, targetLong, part, reveal, unit } */
+  var m = hopModel(opts.intD, opts.fracD, opts.k, opts.rep);
+  var right = opts.k > 0, R = right ? RULE.dp : RULE.pd;
+  var hidden = opts.fracD === '' ? ' A whole number has its decimal point hiding at the end.' : '';
+  var wrap = function(x){ return '<div class="pct-stage">' + x + ruleHtml(opts.k) + '</div>'; };
+  var steps = [{
+    kind: 'hop', part: opts.part, od: m.od, nd: m.nd, k: opts.k,
+    html: wrap(hopSVG(m, 'ready')), playHtml: wrap(hopSVG(m, 'play')),
+    prompt: (right ? 'Decimal → Percent. ' : 'Percent → Decimal. ') + 'Tap the gap where the decimal point lands.' + hidden,
+    nudge: R.memo + ': ' + R.path + '. Percent means “out of 100”, and 100 has two zeros — so the point moves 2 places.'
+  }];
+  var from = opts.fromText, D = opts.target;
+  steps.push({
+    kind: 'text', part: opts.part, unit: right ? '%' : '', reveal: opts.rep ? null : opts.reveal, inline: true,
+    html: '<div class="pct-stage">' + hopSVG(m, 'still')
+      + '<div class="readrow"><span class="lhs">' + from + '</span><span class="op">=</span>'
+      + inp(Math.max(4, opts.target.length + 1), 'decimal') + (right ? '<span>%</span>' : '') + '</div>'
+      + ruleHtml(opts.k) + '</div>',
+    prompt: right
+      ? 'Read the new number: what is ' + from + ' as a percent?' + (opts.rep ? ' Type the digits you see.' : '')
+      : 'Read the new number: what is ' + from + ' as a decimal?',
+    answers: [opts.target],
+    accept: function(v){ return pctSame(v, opts.rep ? opts.targetLong : opts.target, opts.rep); },
+    wrongMsg: function(v){
+      var src = right ? opts.srcDec : opts.srcPct, rep = opts.rep;
+      if (rep && tidyNum(v) === opts.target.split('.')[0]) return 'Keep going — the digits after the new decimal point belong in the percent too.';
+      if (pctSame(v, pshift(src, -opts.k), rep)) return 'That moved the point the wrong way. ' + R.path + '.';
+      if (pctSame(v, src, rep)) return 'The point has moved — read the number from where it landed.';
+      if (pctSame(v, pshift(src, opts.k / 2), rep)) return 'That is only one hop. The point moves 2 places.';
+      if (pctSame(v, pshift(src, opts.k * 3 / 2), rep)) return 'That is three hops. The point moves just 2 places.';
+      return right
+        ? 'Not quite — read the digits with the point in its new spot. Faded zeros can be dropped.'
+        : 'Not quite — read the digits with the point in its new spot. A decimal less than 1 starts with 0.';
+    },
+    nudge: 'Read the digits left to right, putting the decimal point where the violet dot landed. Faded zeros are not needed; green zeros are placeholders you added.'
+  });
+  return steps;
+}
+
+/* ============================================================
+   Problems
+   ============================================================ */
+function genT(s){
+  var x = Math.random(), r, t;
+  if (s === 'd'){
+    if (x < .18) return randInt(1, 9) * 100;
+    if (x < .65){ do { r = randInt(1, 99); } while (r % 10 === 0 || (Math.random() < .85 && gcdI(r, 100) === 1)); return r * 10; }
+    do { t = randInt(1, 999); } while (t % 10 === 0 || gcdI(t, 1000) < 5); return t;
+  }
+  if (x < .6){ do { r = randInt(10, 99); } while (Math.random() < .85 && gcdI(r, 100) === 1); return r * 10; }
+  if (x < .75) return randInt(1, 9) * 10;
+  return 25 * (2 * randInt(0, 19) + 1);
+}
+var forcedWhole = null;   /* the 30-question set decides: true = over 1, false = under 1 */
+function wholePart(){
+  var on = forcedWhole !== null ? forcedWhole : (over && Math.random() < .5);
+  return on ? (Math.random() < .75 ? randInt(1, 3) : randInt(4, 9)) : 0;
+}
+function fracHtmlOf(W, n, d){ return mixedH(W, fracH(n, d)); }
+
+function makeFractionGiven(){
+  var W = wholePart();
+  var r = divisionFor(!W), f = r.f, p = r.p, rep = f.repeatStart >= 0;
+  var P = {
+    given: 'f', W: W, rep: rep, known: { f: true, d: false, p: false },
+    n: f.n, d: f.d, fracHtml: mixedH(W, '<span class="frac"><span class="dnum" data-id="0">' + f.n + '</span><span class="frac-bar"></span><span class="dnum" data-id="1">' + f.d + '</span></span>'), fracText: (W ? W + ' ' : '') + f.n + '/' + f.d,
+    finalGrid: p.finalGrid
+  };
+  var steps = p.steps.map(function(s){ s.part = 'Fraction → Decimal'; return s; });
+  steps.unshift({ kind: 'place', part: 'Fraction \u2192 Decimal', dividend: String(f.n), divisor: String(f.d),
+    prompt: (W ? 'The ' + W + ' waits on the side. ' : '') + 'A fraction bar means divide. Drag the numbers into the division.',
+    nudge: f.n + '/' + f.d + ' means ' + f.n + ' \u00f7 ' + f.d + '. The top number is being split up, so it goes inside the house. The bottom number waits outside on the left.' });
+  var fracDec = p.answer;                         /* 0.375 */
+  if (!rep){
+    var D = W ? W + fracDec.slice(1) : fracDec;
+    P.decHtml = D; P.decText = D;
+    if (W){
+      steps.push({ kind: 'text', part: 'Fraction → Decimal', reveal: 'd', inline: true,
+        prompt: 'Now put the whole number back in front: ' + W + ' and ' + fracDec + ' make what decimal?',
+        answers: [D], accept: function(v){ return tidyNum(v) === D; },
+        wrongMsg: function(){ return 'The whole number goes to the left of the point; the division answer goes to the right.'; },
+        nudge: 'Swap the 0 in front of the point for the whole number ' + W + '.',
+        html: '<div class="fbuild"><span class="lhs">' + W + ' + ' + fracDec + '</span><span class="op">=</span>' + inp(D.length + 1, 'decimal') + '</div>' });
+    } else steps[steps.length - 1].reveal = 'd';
+    var Pc = pshift(D, 2);
+    P.pctHtml = Pc; P.pctText = Pc; P.pctValue = +Pc - W * 100;
+    var dp = D.split('.');
+    steps = steps.concat(hopSteps({ intD: dp[0], fracD: dp[1] || '', k: 2, rep: false, fromText: D, target: Pc,
+      srcDec: D, part: 'Decimal → Percent', reveal: 'p' }));
+  } else {
+    steps[steps.length - 1].reveal = 'd';
+    P.decHtml = p.answerHtml; P.decText = p.answer;
+    var m = percentModel(f);
+    P.pctHtml = m.pctHtml; P.pctText = m.pctText; P.pctValue = m.value;
+    var hs = hopSteps({ intD: '0', fracD: m.fd.join(''), k: 2, rep: true, fromText: m.dec + '…', target: m.pctPlain,
+      targetLong: m.pctLong, srcDec: m.decLong, part: 'Decimal → Percent', reveal: 'p' });
+    hs[0].prompt = f.n + '/' + f.d + ' = ' + p.answer + ', which keeps going: ' + m.dec + '… ' + hs[0].prompt;
+    steps = steps.concat(hs);
+    steps.push({ kind: 'bar', pct: true, part: 'Decimal → Percent', reveal: 'p',
+      html: pctBarHtml(m), start: m.barStart, len: m.barLen,
+      prompt: 'The digits after the new point still repeat. Drag the bar across the repeating block in the percent — just its first copy.',
+      nudge: 'Moving the point does not stop the repeating. Find the shortest block that keeps coming back after the point, and bar its first copy.' });
+  }
+  P.steps = steps;
+  return P;
+}
+
+/* the repeating decimal, written out far enough for the point to hop */
+function fracDigitAt(f, i){
+  if (i < f.digits.length) return f.digits[i];
+  if (f.repeatStart < 0) return 0;
+  return f.digits[f.repeatStart + (i - f.repeatStart) % f.period];
+}
+function percentModel(f){
+  var p2 = Math.max(0, f.repeatStart - 2), nShow = 2 + p2 + 2 * f.period, fd = [], long = [], i;
+  for (i = 0; i < nShow; i++) fd.push(fracDigitAt(f, i));
+  for (i = 0; i < nShow + 12; i++) long.push(fracDigitAt(f, i));
+  var intStr = (String(fd[0]) + String(fd[1])).replace(/^0+(?=\d)/, '');
+  var pre = fd.slice(2, 2 + p2).join(''), block = fd.slice(2 + p2, 2 + p2 + f.period).join('');
+  return {
+    fd: fd, dec: '0.' + fd.join(''), decLong: '0.' + long.join(''), intStr: intStr, fracShown: fd.slice(2),
+    pctLong: intStr + '.' + long.slice(2).join(''), pctPlain: intStr + '.' + fd.slice(2).join(''),
+    value: parseFloat(intStr + '.' + long.slice(2).join('')),
+    barStart: p2, barLen: f.period,
+    pctHtml: intStr + '.' + pre + '<span class="ov">' + block + '</span>',
+    pctText: intStr + '.' + pre + block.split('').map(function(ch){ return ch + '̅'; }).join('')
+  };
+}
+function pctBarHtml(m){
+  var h = '<div class="pct-stage"><div class="pct-row">';
+  m.intStr.split('').forEach(function(ch){ h += '<span class="pc">' + ch + '</span>'; });
+  h += '<span class="pc pc-dot">.</span>';
+  m.fracShown.forEach(function(d, i){ h += '<span class="pc barcell" data-bi="' + i + '"><span class="qd">' + d + '</span></span>'; });
+  return h + '<span class="pc bar-ell">…</span><span class="pc">%</span></div></div>';
+}
+
+function makeDecimalOrPercentGiven(kind){
+  var W = wholePart(), T;
+  do { T = genT(kind); } while (easyT(T));
+  var D = tidyNum(W + '.' + String(T).padStart(3, '0')), Pc = pshift(D, 2);
+  var g = gcdI(T, 1000), n = T / g, d = 1000 / g;
+  var P = {
+    given: kind, W: W, rep: false, known: { f: false, d: kind === 'd', p: kind === 'p' },
+    n: n, d: d, fracHtml: fracHtmlOf(W, n, d), fracText: (W ? W + ' ' : '') + n + '/' + d,
+    decHtml: D, decText: D, pctHtml: Pc, pctText: Pc, pctValue: T / 10
+  };
+  var dp = D.split('.'), pp = Pc.split('.'), steps;
+  if (kind === 'd'){
+    steps = dfSteps(D, W, 'Decimal → Fraction', '')
+      .concat(hopSteps({ intD: dp[0], fracD: dp[1] || '', k: 2, rep: false, fromText: D, target: Pc, srcDec: D,
+        part: 'Decimal → Percent', reveal: 'p' }));
+  } else {
+    steps = hopSteps({ intD: pp[0], fracD: pp[1] || '', k: -2, rep: false, fromText: Pc + '%', target: D, srcPct: Pc,
+      part: 'Percent → Decimal', reveal: 'd' });
+    if (!W && Pc.indexOf('.') < 0) steps = steps.concat(pfSteps(Pc, 'Percent → Fraction'));
+    else steps = steps.concat(dfSteps(D, W, 'Percent → Fraction',
+      Pc + '% ' + (W ? 'is more than 100%' : 'has a decimal in it') + ', so start from the decimal you just found: ' + D + '.'));
+  }
+  P.steps = steps;
+  return P;
+}
+
+
+/* ============================================================
+   Real life: the same amount in an everyday situation.
+   "now" uses only the given form, so it never gives an answer away;
+   "then" shows what all three forms mean once they are found.
+   ============================================================ */
+function money2(D){ var p = D.split('.'); return p[0] + '.' + ((p[1] || '') + '00').slice(0, 2); }
+function realLife(P){
+  var N = function(x, k){ return '<span class="rl-num' + (k ? ' k-' + k : '') + '">' + x + '</span>'; };
+  var F = N(P.fracText, 'f'), Dh = N(P.decHtml, 'd'), Ph = N(P.pctHtml + '%', 'p'), n = P.n, d = P.d, W = P.W;
+  var L = (P.decText.split('.')[1] || '').length, opts = [];
+  var dv = parseFloat(P.decText), pv = parseFloat(P.pctText);
+  if (P.given === 'f'){
+    if (W){
+      opts.push({ now: 'You eat ' + W + ' whole pizza' + (W > 1 ? 's' : '') + ' and ' + n + '/' + d + ' of another one.',
+                  then: 'You ate ' + F + ' pizzas: ' + Dh + ' pizzas, or ' + Ph + ' of one pizza.' });
+      opts.push({ now: 'You run ' + F + ' miles.', then: F + ' miles = ' + Dh + ' miles. That is ' + Ph + ' of one mile.' });
+    } else {
+      if ([2, 3, 4, 5, 6, 8, 10, 12, 16].indexOf(d) >= 0)
+        opts.push({ now: 'A pizza is cut into ' + d + ' equal slices, and you eat ' + n + ' of them.',
+                    then: 'You ate ' + F + ' of the pizza — that is ' + Dh + ' of it, or ' + Ph + '.' });
+      opts.push({ now: 'On a quiz with ' + d + ' questions, you get ' + n + ' right.',
+                  then: 'Your score is ' + F + ' = ' + Dh + '. The grade on your paper is ' + Ph + '.' });
+      opts.push({ now: 'A basketball player makes ' + n + ' out of ' + d + ' free throws.',
+                  then: 'She makes ' + F + ' of her shots — ' + Dh + ' of them, or ' + Ph + '.' });
+      if (d >= 10) opts.push({ now: n + ' of the ' + d + ' students in a class walk to school.',
+                               then: F + ' of the class walks — that is ' + Ph + ' of the students (' + Dh + ').' });
+    }
+  } else if (P.given === 'd'){
+    if (L <= 2){
+      var m = money2(P.decText);
+      opts.push({ now: 'Something costs ' + N('$' + m, 'd') + '.',
+                  then: N('$' + m, 'd') + ' is ' + Ph + ' of a dollar' + (W ? '' : ' (' + P.pctHtml + ' cents out of 100)') + ', or ' + F + ' of a dollar.' });
+    }
+    /* real batting averages run from about .100 to .400 */
+    if (!W && L === 3 && dv >= 0.1 && dv <= 0.45)
+      opts.push({ now: 'A baseball player’s batting average is ' + N(P.decText.slice(1), 'd') + ' (that is ' + Dh + ').',
+                  then: 'He gets a hit ' + Ph + ' of the time — ' + F + ' of his at-bats.' });
+    if (W || dv >= 0.1)
+      opts.push({ now: (W ? 'A hiking trail is ' : 'The walk to the park is ') + Dh + ' mile' + (W ? 's' : '') + ' long.',
+                  then: Dh + ' miles = ' + F + ' miles. That is ' + Ph + ' of one mile.' });
+    if (!W){
+      var what = dv < 0.02 ? 'salt' : dv < 0.1 ? 'butter' : 'flour';
+      opts.push({ now: 'A recipe uses ' + Dh + ' kilograms of ' + what + '.',
+                  then: Dh + ' kg = ' + F + ' of a kilogram — ' + Ph + ' of a kilogram.' });
+    }
+  } else {
+    var whole = P.pctText.indexOf('.') < 0;
+    if (W) opts.push({ now: 'A plant grows to ' + Ph + ' of its starting height.',
+                       then: 'It is now ' + F + ' times as tall as it started (' + Dh + ' times).' });
+    else {
+      /* only rates that really happen: sales tax and interest stay at 10% or less */
+      if (pv <= 10){
+        opts.push({ now: 'The sales tax is ' + Ph + '.', then: 'On every dollar you spend, you pay ' + Dh + ' of a dollar in tax — ' + F + ' of the price.' });
+        opts.push({ now: 'A savings account pays ' + Ph + ' interest a year.', then: 'Each year you earn ' + Dh + ' of your money, or ' + F + ' of it.' });
+      }
+      if (whole && pv >= 10 && pv <= 80)
+        opts.push({ now: 'A jacket is on sale for ' + Ph + ' off.', then: 'You save ' + F + ' of the price — ' + Dh + ' of every dollar.' });
+      if (whole){
+        opts.push({ now: 'Your phone battery is at ' + Ph + '.', then: 'The battery is ' + F + ' full (' + Dh + ').' });
+        if (pv >= 5) opts.push({ now: 'The weather app says there is a ' + Ph + ' chance of rain.', then: 'That is a ' + F + ' chance of rain, or ' + Dh + '.' });
+      }
+      if (pv > 10){
+        opts.push({ now: 'You score ' + Ph + ' on a test.', then: 'You earned ' + F + ' of the points — ' + Dh + ' of them.' });
+        opts.push({ now: 'A water tank is ' + Ph + ' full.', then: 'The tank is ' + F + ' full, or ' + Dh + ' full.' });
+        opts.push({ now: 'A game download is ' + Ph + ' done.', then: F + ' of the game has downloaded — ' + Dh + ' of it.' });
+      }
+    }
+  }
+  return pick(opts);
+}
+function renderLife(done){
+  var box = el('realLife'), ex = problem && problem.life;
+  if (!box) return;
+  if (!ex){ box.innerHTML = ''; return; }
+  box.className = 'reallife' + (done ? ' done' : '');
+  box.innerHTML = '<span class="rl-tag">In real life</span><span>' + (done ? ex.then : ex.now) + '</span>';
+}
+
+/* ============================================================
+   UI state
+   ============================================================ */
+var LEVELS = [['mix','Mixed'],['f','From fractions'],['d','From decimals'],['p','From percents'],['set','30-question set']];
+var level = 'mix', over = false;
+try { var sv = JSON.parse(localStorage.getItem('fdpGuided.v1') || '{}'); if (LEVELS.some(function(l){ return l[0] === sv.level; })) level = sv.level; over = !!sv.over; } catch (e) {}
+function savePrefs(){ try { localStorage.setItem('fdpGuided.v1', JSON.stringify({ level: level, over: over })); } catch (e) {} }
+
+var problem = null, stepIdx = 0, wrongCount = 0, solved = 0, missedThis = false;
+var successTimer = null, finished = false, lastGiven = null;
+function el(id){ return document.getElementById(id); }
+function setProgress(frac){ var f = el('progressFill'); if (f) f.style.width = Math.max(0, Math.min(1, frac)) * 100 + '%'; }
+
+function renderLevels(){
+  el('levels').innerHTML = '<span class="k-f">Fractions</span><span class="sep">\u21c4</span><span class="k-d">Decimals</span><span class="sep">\u21c4</span><span class="k-p">Percents</span>';
+}
+function setLevel(l){ level = l; savePrefs(); renderLevels(); if (l === 'set') startSet(); else { setOn = false; setScreen = null; renderSetBar(); newProblem(); } }
+function toggleOver(){ over = !over; savePrefs(); renderLevels(); newProblem(); }
+function skipOrOverview(){ if (setOn) showOverview(); else newProblem(); }
+
+/* ============================================================
+   24-question set: 4 each, in six sections, done in any order
+   ============================================================ */
+var SET_SECTIONS = [
+  { kind: 'f', whole: false, name: 'Fractions' }, { kind: 'd', whole: false, name: 'Decimals' }, { kind: 'p', whole: false, name: 'Percents' },
+  { kind: 'f', whole: true, name: 'Fractions over 1' }, { kind: 'd', whole: true, name: 'Decimals over 1' }, { kind: 'p', whole: true, name: 'Percents over 1' }
+];
+var PER_SECTION = 4, SET_SIZE = SET_SECTIONS.length * PER_SECTION;
+var setOn = false, setIdx = 0, setResults = [], setProblems = [], setScreen = null;   /* setScreen: null, 'overview' or 'summary' */
+function setSection(i){ return SET_SECTIONS[Math.floor(i / PER_SECTION)]; }
+function doneCount(){ return setResults.filter(Boolean).length; }
+function allDone(){ return doneCount() >= SET_SIZE; }
+function startSet(){
+  setOn = true; setResults = []; setProblems = []; setScreen = null;
+  if (typeof TI !== 'undefined') TI.auto = false;
+  var seen = {};
+  for (var i = 0; i < SET_SIZE; i++) setProblems.push(makeSetProblem(i, seen));
+  openQuestion(0);
+}
+function makeSetProblem(i, seen){
+  var sec = setSection(i), P = null;
+  forcedWhole = sec.whole;
+  for (var t = 0; t < 25; t++){          /* no repeats inside one set */
+    P = sec.kind === 'f' ? makeFractionGiven() : makeDecimalOrPercentGiven(sec.kind);
+    var key = sec.kind + '|' + P.fracText;
+    if (!seen[key]){ seen[key] = true; break; }
+  }
+  forcedWhole = null;
+  P.known0 = Object.assign({}, P.known);
+  P.life = realLife(P);
+  return P;
+}
+/* the next question that is not done yet, starting at "from" (or just after it) */
+function nextOpen(from, includeSelf){
+  for (var k = includeSelf ? 0 : 1; k <= SET_SIZE; k++){ var i = (from + k) % SET_SIZE; if (!setResults[i]) return i; }
+  return -1;
+}
+function openQuestion(i){
+  clearTimeout(successTimer);
+  barState = null; simpS = null; setScreen = null;
+  setIdx = i; problem = setProblems[i];
+  problem.known = Object.assign({}, problem.known0);   /* a question left halfway starts fresh */
+  shownPart = null; fittedPart = null; stepIdx = 0; wrongCount = 0; missedThis = false; finished = false;
+  if (setResults[i]) return reviewQuestion();
+  renderHeader(false);
+  renderLife(false);
+  renderStep();
+  fitProblem();
+  renderSetBar();
+}
+function reviewQuestion(){
+  finished = true;
+  problem.known = { f: true, d: true, p: true };
+  renderHeader(true);
+  renderLife(true);
+  el('promptText').innerText = 'Question ' + (setIdx + 1) + ' is done' + (setResults[setIdx] === 'ok' ? ' — no mistakes.' : ' — it took a try or two.');
+  el('workArea').innerHTML = finishWorkHtml();
+  setProgress(1);
+  el('inputPanel').innerHTML = setNavButtons(true);
+  fittedPart = '#review'; fitProblem();
+  renderSetBar();
+}
+function setNavButtons(redo){
+  var main = allDone() ? '<button class="next-btn" onclick="showSetSummary()">See my results</button>'
+                       : '<button class="next-btn" onclick="goNextQuestion()">Next question</button>';
+  return '<div class="nav-row">' + main
+    + (redo ? '<button class="ghost-btn" onclick="redoQuestion()">Redo this question</button>' : '')
+    + '</div><div class="tiny">or press Enter</div>';
+}
+function redoQuestion(){ delete setResults[setIdx]; openQuestion(setIdx); }
+function goNextQuestion(){ if (allDone()) return showSetSummary(); openQuestion(nextOpen(setIdx, false)); }
+function continueSet(){ if (allDone()) return showSetSummary(); openQuestion(nextOpen(setIdx, true)); }
+
+function givenSmall(P){ return P.given === 'f' ? P.fracHtml : P.given === 'd' ? P.decHtml : P.pctHtml + '%'; }
+function renderSetBar(){
+  var bar = el('setBar');
+  if (!setOn){ bar.innerHTML = ''; bar.hidden = true; return; }
+  bar.hidden = false;
+  var html = '<div class="set-dots">';
+  SET_SECTIONS.forEach(function(sec, si){
+    html += '<span class="set-sec">';
+    for (var j = 0; j < PER_SECTION; j++){
+      var i = si * PER_SECTION + j, r = setResults[i], P = setProblems[i];
+      var cls = 'sq k-' + sec.kind + (sec.whole ? ' over' : '') + (r ? ' ' + r : '') + (i === setIdx && !setScreen ? ' now' : '');
+      var tip = 'Question ' + (i + 1) + ' · ' + sec.name + (P ? ': ' + (P.given === 'f' ? P.fracText : P.given === 'd' ? P.decText : P.pctText + '%') : '');
+      html += '<button class="' + cls + '" data-q="' + i + '" title="' + tip + '" aria-label="' + tip + '">' + (i + 1) + '</button>';
+    }
+    html += '</span>';
+  });
+  html += '</div>';
+  var sec = setSection(setIdx);
+  html += setScreen ? '<div class="set-text"><b>' + doneCount() + '</b> of ' + SET_SIZE + ' done</div>'
+    : '<div class="set-text">Question <b>' + (setIdx + 1) + '</b> of ' + SET_SIZE + ' · <span class="k-' + sec.kind + ' set-name">' + sec.name + '</span></div>';
+  bar.innerHTML = html;
+  Array.prototype.forEach.call(bar.querySelectorAll('[data-q]'), function(btn){ btn.addEventListener('click', function(){ openQuestion(+btn.dataset.q); }); });
+}
+function overviewHtml(){
+  var html = '<div class="qov">';
+  SET_SECTIONS.forEach(function(sec, si){
+    html += '<div class="ov-sec k-' + sec.kind + '"><div class="ov-name">' + sec.name + '</div><div class="ov-row">';
+    for (var j = 0; j < PER_SECTION; j++){
+      var i = si * PER_SECTION + j, r = setResults[i], P = setProblems[i];
+      html += '<button class="ov-tile k-' + sec.kind + (r ? ' ' + r : '') + (i === setIdx ? ' now' : '') + '" data-q="' + i + '">'
+        + '<span class="ov-n">' + (i + 1) + '</span><span class="ov-v">' + givenSmall(P) + '</span>'
+        + '<span class="ov-s">' + (r === 'ok' ? '✓' : r === 'miss' ? '✓' : '') + '</span></button>';
+    }
+    html += '</div></div>';
+  });
+  return html + '</div>';
+}
+function screenChrome(title, prompt, workHtml, panelHtml){
+  clearTimeout(successTimer); barState = null; simpS = null;
+  finished = true;
+  document.querySelector('.container').setAttribute('data-to', '');
+  el('problemIndicator').innerHTML = '<span class="sum-title">' + title + '</span>';
+  el('partLabel').innerHTML = ''; shownPart = null;
+  el('promptText').innerText = prompt;
+  el('workArea').innerHTML = workHtml;
+  el('inputPanel').innerHTML = panelHtml;
+  el('realLife').innerHTML = '';
+  setProgress(doneCount() / SET_SIZE);
+  fittedPart = '#' + setScreen; fitProblem();
+  renderSetBar();
+}
+function showOverview(){
+  setScreen = 'overview';
+  var d = doneCount();
+  screenChrome('All ' + SET_SIZE + ' questions', 'Pick any question to work on. ' + d + ' of ' + SET_SIZE + ' done.', overviewHtml(),
+    '<div class="nav-row"><button class="next-btn" onclick="continueSet()">' + (allDone() ? 'See my results' : (d ? 'Continue' : 'Start')) + '</button>'
+    + '<button class="ghost-btn" onclick="showSetSummary()">See results so far</button></div><div class="tiny">or press Enter</div>');
+  Array.prototype.forEach.call(document.querySelectorAll('#workArea [data-q]'), function(btn){ btn.addEventListener('click', function(){ openQuestion(+btn.dataset.q); }); });
+}
+function summaryHtml(){
+  var ok = setResults.filter(function(r){ return r === 'ok'; }).length;
+  var rows = SET_SECTIONS.map(function(sec, si){
+    var got = 0;
+    for (var j = 0; j < PER_SECTION; j++){ if (setResults[si * PER_SECTION + j] === 'ok') got++; }
+    return '<div class="sum-row k-' + sec.kind + '"><span class="sum-name">' + sec.name + '</span><span class="sum-bar"><span style="width:' + (got / PER_SECTION * 100) + '%"></span></span><span class="sum-num">' + got + ' / ' + PER_SECTION + '</span></div>';
+  }).join('');
+  return '<div class="summary"><div class="sum-big">' + ok + ' <small>of ' + SET_SIZE + '</small></div><div class="sum-cap">solved with no mistakes</div>' + rows + '</div>';
+}
+function showSetSummary(){
+  setScreen = 'summary';
+  var ok = setResults.filter(function(r){ return r === 'ok'; }).length, done = allDone();
+  screenChrome(SET_SIZE + '-question set',
+    done ? (ok === SET_SIZE ? 'Perfect set! Every question with no mistakes.' : 'Set complete! Here is how each section went.')
+         : 'Results so far: ' + doneCount() + ' of ' + SET_SIZE + ' questions done.',
+    summaryHtml(),
+    '<div class="nav-row">' + (done ? '<button class="next-btn" onclick="openTurnIn()">Turn in</button><button class="ghost-btn" onclick="startSet()">Start a new set</button>'
+                                   : '<button class="next-btn" onclick="showOverview()">Back to the questions</button><button class="ghost-btn" onclick="startSet()">Start a new set</button>')
+    + '</div><div class="tiny">or press Enter</div>');
+}
+
+function makeProblem(){
+  var kind = level;
+  if (level === 'mix'){ var ks = ['f','d','p'].filter(function(k){ return k !== lastGiven; }); kind = pick(ks); }
+  lastGiven = kind;
+  return kind === 'f' ? makeFractionGiven() : makeDecimalOrPercentGiven(kind);
+}
+
+/* which conversion is happening right now: from one form, to another */
+var KIND_OF = { 'Fraction': 'f', 'Decimal': 'd', 'Percent': 'p' };
+var WORD = { f: 'fraction', d: 'decimal', p: 'percent' };
+function currentPart(){
+  var step = problem && !finished && problem.steps[stepIdx];
+  if (!step || !step.part) return null;
+  var m = step.part.split(' → ');
+  var parts = []; problem.steps.forEach(function(s){ if (s.part && parts.indexOf(s.part) < 0) parts.push(s.part); });
+  return { from: KIND_OF[m[0]], to: KIND_OF[m[1]], n: parts.indexOf(step.part) + 1, of: parts.length, label: step.part };
+}
+function formHtml(k){ return k === 'f' ? problem.fracHtml : k === 'd' ? problem.decHtml : problem.pctHtml + '%'; }
+function headerHtml(done){
+  var P = problem, k = P.known, cur = done ? null : currentPart();
+  var slot = function(kind, html, lab){
+    var cls = P.given === kind ? 'given' : (k[kind] ? (done ? 'done' : 'found') : 'pending');
+    if (cur && cur.from === kind) cls += ' from';
+    if (cur && cur.to === kind) cls += ' to';
+    var label = cap(lab) + (P.given === kind ? ' \u00b7 given' : (cur && cur.to === kind ? ' \u00b7 finding' : ''));
+    return '<span class="hslot k-' + kind + ' ' + cls + '"><span class="hval">' + (k[kind] ? html : '?') + '</span><span class="hlab">' + label + '</span></span>';
+  };
+  return '<span class="trio-h">' + slot('f', P.fracHtml, 'fraction') + '<span class="op">=</span>'
+    + slot('d', P.decHtml, 'decimal') + '<span class="op">=</span>' + slot('p', P.pctHtml + '%', 'percent') + '</span>';
+}
+var shownPart = null;
+function renderHeader(done){
+  el('problemIndicator').innerHTML = headerHtml(done);
+  var cur = done ? null : currentPart(), box = el('partLabel');
+  document.querySelector('.container').setAttribute('data-to', cur ? cur.to : '');
+  if (!cur){ box.innerHTML = ''; shownPart = null; return; }
+  var key = cur.label;
+  if (key === shownPart) return;
+  shownPart = key;
+  box.innerHTML = '<div class="mission pop"><span class="m-step">Part ' + cur.n + ' of ' + cur.of + '</span>'
+    + '<span class="m-text">Turn the <span class="m-word k-' + cur.from + '">' + WORD[cur.from] + '</span> <span class="m-chip k-' + cur.from + '">' + formHtml(cur.from) + '</span> into a <span class="m-to k-' + cur.to + '">' + WORD[cur.to] + '</span></span></div>';
+}
+
+function newProblem(){
+  clearTimeout(successTimer);
+  barState = null; simpS = null;
+  if (setOn){
+    if (setScreen === 'summary') return allDone() ? openTurnIn() : showOverview();
+    if (setScreen === 'overview') return continueSet();
+    return goNextQuestion();
+  }
+  problem = makeProblem();
+  shownPart = null; fittedPart = null;
+  stepIdx = 0; wrongCount = 0; missedThis = false; finished = false;
+  renderHeader(false);
+  problem.life = realLife(problem);
+  renderLife(false);
+  renderStep();
+  fitProblem();
+  renderSetBar();
+}
+
+/* ---- grid rendering ---- */
+var CELL = 34;
+function renderGrid(rows){
+  var max = 0, r, k;
+  for (r = 0; r < rows.length; r++) for (k in rows[r].cells) max = Math.max(max, +k);
+  var html = '<table class="ld-table">';
+  for (r = 0; r < rows.length; r++){
+    var trCls = rows[r].line ? 'ld-line-row' : (rows[r].tall ? 'ld-tall' : '');
+    html += '<tr' + (trCls ? ' class="' + trCls + '"' : '') + '>';
+    var c = 0;
+    while (c <= max){
+      var cell = rows[r].cells[c];
+      if (!cell){ html += '<td' + (c === 0 ? ' class="ld-divisor"' : '') + '></td>'; c++; continue; }
+      if (cell.line){ html += '<td><div class="ld-line"></div></td>'; c++; continue; }
+      if (cell.mark || cell.markInput){
+        var inner = cell.mark || '';
+        if (cell.markInput) inner += '<input type="text" id="gridInput" class="mark-input" autocomplete="off" inputmode="numeric" maxlength="' + cell.maxlen + '">';
+        html += '<td class="' + (cell.cls || '') + ' ld-mark-cell"><span class="ld-mark">' + inner + '</span><span class="ld-digit' + (cell.struck ? ' struck' : '') + '">' + cell.t + '</span></td>';
+        c++; continue;
+      }
+      if (cell.input){
+        var span = cell.span || 1, w = span * CELL - 6;
+        html += '<td colspan="' + span + '"><input type="text" id="gridInput" class="grid-input" autocomplete="off" inputmode="decimal" maxlength="' + cell.maxlen + '" style="width:' + w + 'px"></td>';
+        c += span; continue;
+      }
+      if (cell.bar !== undefined && cell.bar !== null){
+        html += '<td class="' + (cell.cls || '') + ' barcell" data-bi="' + cell.bar + '"><span class="qd">' + cell.t + '</span></td>';
+        c++; continue;
+      }
+      html += '<td class="' + (cell.cls || '') + '">' + cell.t + '</td>';
+      c++;
+    }
+    html += '</tr>';
+  }
+  return html + '</table>';
+}
+
+/* ============================================================
+   Sizing: measure the whole problem once, hold that size.
+   ============================================================ */
+var MAX_UPSCALE = 3.2, MIN_DOWNSCALE = 0.85, FIT_SAFETY = 6, FIT_RESERVE = 30;
+var lockedScale = 1, lockedH = 0;
+function scaleToFit(){
+  var area = el('workArea');
+  if (!area) return;
+  var t = lockedScale === 1 ? '' : 'scale(' + lockedScale + ')';
+  area.style.height = lockedH ? lockedH + 'px' : '';
+  var st = problem && !finished && problem.steps[stepIdx];
+  var kid = area.firstElementChild;
+  if (lockedH && kid && !(st && st.mainGrid)){
+    var off = Math.max(0, (lockedH - kid.offsetHeight * lockedScale) / 2 - 4);
+    if (off > 1) t = 'translateY(' + off.toFixed(1) + 'px) ' + t;
+  }
+  area.style.transform = t;
+}
+/* size the work for one part at a time: the long division and the hops get their own scale */
+var fittedPart = null;
+function fitCandidates(){
+  var out = [];
+  if (setScreen === 'summary'){ out.push(summaryHtml()); return out; }
+  if (setScreen === 'overview'){ out.push(overviewHtml()); return out; }
+  if (finished){ out.push(finishWorkHtml()); return out; }
+  var cur = problem.steps[stepIdx].part;
+  problem.steps.forEach(function(s){
+    if (s.part !== cur) return;
+    if (s.kind === 'place') out.push(setupTableHtml());
+    if (s.html) out.push(s.html);
+    if (s.playHtml) out.push(s.playHtml);
+    if (s.kind === 'simp') out.push(simpHtml(sampleSimp(s), s));
+    if (s.mainGrid && problem.finalGrid) out.push(renderGrid(problem.finalGrid));
+  });
+  if (!out.length) out.push(finishWorkHtml());
+  return out;
+}
+function fitProblem(){
+  var wrap = document.querySelector('.work-wrap');
+  var area = el('workArea'), meas = el('measureArea'), container = document.querySelector('.container');
+  if (!wrap || !area || !meas || !container || !problem) return;
+  var maxW = 0, maxH = 0;
+  fitCandidates().forEach(function(html){
+    meas.innerHTML = html;
+    maxW = Math.max(maxW, meas.scrollWidth);
+    maxH = Math.max(maxH, meas.scrollHeight);
+  });
+  meas.innerHTML = '';
+  if (!maxW || !maxH) return;
+  var prevH = area.style.height, prevT = area.style.transform;
+  area.style.height = '0px'; area.style.transform = '';
+  var bs = window.getComputedStyle(document.body);
+  var chrome = container.getBoundingClientRect().height + (parseFloat(bs.paddingTop) || 0) + (parseFloat(bs.paddingBottom) || 0);
+  area.style.height = prevH; area.style.transform = prevT;
+  var cs = window.getComputedStyle(wrap);
+  var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+  var availW = wrap.clientWidth - padX;
+  var availH = window.innerHeight - chrome - FIT_RESERVE - FIT_SAFETY;
+  var k = Math.min(availW / maxW, MAX_UPSCALE);
+  k = Math.min(k, Math.max(availH, 150) / maxH);   /* always respect the height, even on a short screen */
+  if (k > 1) k = k * 0.99;
+  if (k < MIN_DOWNSCALE) k = Math.min(MIN_DOWNSCALE, availW / maxW);
+  lockedScale = k;
+  lockedH = Math.ceil(maxH * k) + 6;
+  scaleToFit();
+}
+window.addEventListener('resize', fitProblem);
+window.addEventListener('orientationchange', function(){ setTimeout(fitProblem, 130); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitProblem(); });
+
+
+/* ============================================================
+   Drag (or tap) the fraction's numbers into the division house
+   ============================================================ */
+var placeTokens = [], placeSel = null, placeFill = { dividend: null, divisor: null }, placeLocked = false;
+function tokenVal(id){ for (var i = 0; i < placeTokens.length; i++) if (placeTokens[i].id === id) return placeTokens[i].val; return null; }
+function setupTableHtml(){
+  return '<table class="ld-table setup-table"><tr>'
+    + '<td class="ld-divisor"><span class="slot" id="slotDivisor" data-slot="divisor"><span class="slot-label">divisor</span></span></td>'
+    + '<td class="ld-house-top ld-house-left"><span class="slot" id="slotDividend" data-slot="dividend"><span class="slot-label">dividend</span></span></td>'
+    + '</tr></table>';
+}
+function renderPlaceStep(step){
+  placeTokens = [{ id: 0, val: step.dividend }, { id: 1, val: step.divisor }];
+  placeFill = { dividend: null, divisor: null }; placeSel = null; placeLocked = false;
+  el('promptText').innerText = step.prompt;
+  el('workArea').innerHTML = setupTableHtml();
+  el('inputPanel').innerHTML = '<div class="tiny">Drag a number from the fraction card, or tap a number and then tap its spot.</div><div class="feedback" id="feedback"></div>';
+  Array.prototype.forEach.call(document.querySelectorAll('#problemIndicator .dnum'), function(t){
+    t.classList.add('grabbable'); t.setAttribute('draggable', 'true');
+    t.setAttribute('tabindex', '0'); t.setAttribute('role', 'button');
+  });
+  wirePlace();
+  scaleToFit();
+}
+function wirePlace(){
+  Array.prototype.forEach.call(document.querySelectorAll('#problemIndicator .dnum'), function(t){
+    var id = +t.dataset.id;
+    t.addEventListener('click', function(){ pickToken(id); });
+    t.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pickToken(id); } });
+    t.addEventListener('dragstart', function(e){
+      if (placeLocked){ e.preventDefault(); return; }
+      e.dataTransfer.setData('text/plain', String(id)); e.dataTransfer.effectAllowed = 'move';
+      placeSel = id; paintTokens();
+    });
+    t.addEventListener('dragend', function(){ paintTokens(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#workArea .slot'), function(sl){
+    var which = sl.dataset.slot;
+    sl.addEventListener('click', function(){ slotClick(which); });
+    sl.addEventListener('dragover', function(e){ e.preventDefault(); sl.classList.add('over'); });
+    sl.addEventListener('dragleave', function(){ sl.classList.remove('over'); });
+    sl.addEventListener('drop', function(e){
+      e.preventDefault(); sl.classList.remove('over');
+      if (placeLocked) return;
+      var id = parseInt(e.dataTransfer.getData('text/plain'), 10);
+      if (!isNaN(id)) assignSlot(which, id);
+    });
+  });
+}
+function pickToken(id){
+  if (placeLocked) return;
+  if (placeFill.dividend === id || placeFill.divisor === id) return;
+  placeSel = (placeSel === id) ? null : id;
+  paintTokens();
+}
+function slotClick(which){
+  if (placeLocked) return;
+  if (placeFill[which] !== null){ placeFill[which] = null; paintAll(); return; }   /* tap a filled spot to send it back */
+  if (placeSel === null) return;
+  assignSlot(which, placeSel);
+}
+function assignSlot(which, id){
+  var other = which === 'dividend' ? 'divisor' : 'dividend';
+  if (placeFill[other] === id) placeFill[other] = null;
+  placeFill[which] = id; placeSel = null;
+  paintAll();
+  if (placeFill.dividend !== null && placeFill.divisor !== null) checkPlacement();
+}
+function paintTokens(){
+  Array.prototype.forEach.call(document.querySelectorAll('#problemIndicator .dnum'), function(t){
+    var id = +t.dataset.id, used = (placeFill.dividend === id || placeFill.divisor === id);
+    t.classList.toggle('used', used);
+    t.classList.toggle('sel', !used && placeSel === id);
+  });
+}
+function paintSlots(){
+  [['dividend','slotDividend'],['divisor','slotDivisor']].forEach(function(p){
+    var sl = el(p[1]); if (!sl) return;
+    sl.classList.remove('bad');
+    var id = placeFill[p[0]];
+    if (id === null){ sl.classList.remove('filled'); sl.innerHTML = '<span class="slot-label">' + p[0] + '</span>'; }
+    else { sl.classList.add('filled'); sl.textContent = tokenVal(id); }
+  });
+}
+function paintAll(){ paintSlots(); paintTokens(); }
+function checkPlacement(){
+  var step = problem.steps[stepIdx], fb = el('feedback');
+  if (tokenVal(placeFill.dividend) === step.dividend && tokenVal(placeFill.divisor) === step.divisor){
+    placeLocked = true;
+    fb.className = 'feedback success';
+    fb.innerText = 'Correct — ' + step.dividend + ' goes inside the house and ' + step.divisor + ' waits outside.';
+    Array.prototype.forEach.call(document.querySelectorAll('#problemIndicator .dnum'), function(t){
+      t.classList.remove('grabbable', 'sel', 'used'); t.removeAttribute('draggable'); t.removeAttribute('tabindex');
+    });
+    successTimer = setTimeout(advance, 900);
+    return;
+  }
+  missedThis = true; wrongCount++;
+  el('slotDividend').classList.add('bad'); el('slotDivisor').classList.add('bad');
+  fb.className = wrongCount >= 2 ? 'hint-line' : 'feedback error';
+  fb.innerText = wrongCount >= 2 ? step.nudge : 'Not quite — swap them. Which number is being split up, and which one is doing the splitting?';
+  successTimer = setTimeout(function(){ placeFill = { dividend: null, divisor: null }; placeSel = null; paintAll(); }, 900);
+}
+
+/* ============================================================
+   Regrouping, written directly onto the division
+   ============================================================ */
+var padTasks = [], padIdx = 0, padMarks = {}, padDiff = {};
+function initPad(step){ padTasks = step.tasks; padIdx = 0; padMarks = {}; padDiff = {}; }
+function subGrid(){
+  var step = problem.steps[stepIdx], g = cloneRows(step.grid), task = padTasks[padIdx], col, cell;
+  function at(r, c){
+    while (g.length <= r) g.push({ line: false, cells: {} });
+    if (!g[r].cells[c]) g[r].cells[c] = { t: '' };
+    return g[r].cells[c];
+  }
+  for (col in padMarks){
+    cell = at(step.workRow, col);
+    cell.mark = padMarks[col].map(function(v, k, arr){ return '<span class="' + (k < arr.length - 1 ? 'old' : '') + '">' + v + '</span>'; }).join('');
+    cell.struck = true;
+  }
+  for (col in padDiff){
+    cell = at(padDiff[col].row, +col);
+    cell.t = String(padDiff[col].v); cell.mark = null; cell.markInput = false; cell.input = false;
+  }
+  if (task){
+    cell = at(task.row, task.col);
+    if (task.type === 'regroup'){ cell.markInput = true; cell.maxlen = task.maxlen; cell.struck = true; if (!cell.mark) cell.mark = ''; }
+    else { cell.t = ''; cell.mark = null; cell.markInput = false; cell.input = true; cell.span = 1; cell.maxlen = 1; }
+  }
+  return g;
+}
+function renderSubStep(){
+  var step = problem.steps[stepIdx], task = padTasks[padIdx];
+  el('promptText').innerText = task ? task.prompt : step.prompt;
+  el('workArea').innerHTML = renderGrid(subGrid());
+  scaleToFit();
+  wire(el('gridInput'), checkPad);
+}
+function checkPad(val, force){
+  var v = val.trim(), fb = el('feedback'), task = padTasks[padIdx];
+  if (!task) return;
+  clearTimeout(successTimer);
+  if (v === ''){ fb.innerText = ''; fb.className = 'feedback'; return; }
+  var target = String(task.value);
+  if (v === target){
+    if (task.type === 'regroup'){ if (!padMarks[task.col]) padMarks[task.col] = []; padMarks[task.col].push(task.value); }
+    else padDiff[task.col] = { v: task.value, row: task.row };
+    padIdx++;
+    var done = padIdx >= padTasks.length;
+    renderSubStep();
+    fb = el('feedback');
+    if (done){ fb.className = 'feedback success'; fb.innerText = 'Correct!'; successTimer = setTimeout(advance, 620); }
+    else { fb.innerText = ''; fb.className = 'feedback'; }
+    return;
+  }
+  if (v.length >= target.length || force){
+    missedThis = true; wrongCount++;
+    fb.className = 'feedback error';
+    fb.innerText = task.wrong || 'Not quite — check that column again.';
+  } else { fb.innerText = ''; fb.className = 'feedback'; }
+}
+
+/* ============================================================
+   Simplify: pick a number that goes into both, divide, repeat
+   ============================================================ */
+var DIVS = [2, 4, 5, 8, 10, 20, 25, 50, 100, 125];
+var simpS = null;
+function sampleSimp(step){
+  /* the widest this step can get: three earlier divisions in the trail plus the divide row */
+  return { n: step.n, d: step.d, k: 125, phase: 'top', trail: [[step.n, step.d, 1], [step.n, step.d, 1], [step.n, step.d, 1]] };
+}
+function simpHtml(s, step){
+  var W = step.W ? '<span class="swhole">' + step.W + '</span>' : '';
+  var trail = '';
+  if (s.trail.length){
+    var t = s.trail.slice(-3), items = [];
+    if (s.trail.length > 3) items.push('<span>…</span>');
+    items.push(fracH(t[0][0], t[0][1]));
+    t.forEach(function(x){ items.push('<span class="op">÷' + x[2] + '</span>' + fracH(x[0] / x[2], x[1] / x[2])); });
+    trail = '<div class="strail">' + items.join(' ') + '</div>';
+  }
+  var row = '<span class="lhs">' + step.lhs + '</span><span class="op">=</span>' + W + fracH(s.n, s.d);
+  if (s.phase !== 'div'){
+    var chars = String(s.d).length;
+    var topV = s.phase === 'top' ? inp(chars) : '<span class="slotv filled">' + (s.n / s.k) + '</span>';
+    var botV = s.phase === 'bot' ? inp(chars) : '<span class="slotv" style="min-width:' + slotW(chars) + 'em">?</span>';
+    row += '<span class="sop"><span>÷' + s.k + '</span><span>÷' + s.k + '</span></span><span class="op">=</span>' + W
+      + '<span class="frac">' + topV + '<span class="frac-bar"></span>' + botV + '</span>';
+  }
+  return '<div class="simp">' + trail + '<div class="srow">' + row + '</div></div>';
+}
+function divisorHint(a, b){
+  var g = gcdI(a, b), q = 0;
+  for (var i = 2; i <= g; i++) if (a % i === 0 && b % i === 0){ q = i; break; }
+  if (q === 2) return 'Both are even.';
+  if (q === 5) return 'Both end in 0 or 5.';
+  return 'Both can be divided by ' + q + '.';
+}
+function renderSimpStep(msg){
+  var step = problem.steps[stepIdx], s = simpS, panel = el('inputPanel');
+  el('workArea').innerHTML = simpHtml(s, step);
+  scaleToFit();
+  if (s.phase === 'div' && gcdI(s.n, s.d) === 1){
+    /* nothing else goes into both: say so and move straight on */
+    el('promptText').innerText = s.trail.length
+      ? 'Simplest form! Nothing else goes into both ' + s.n + ' and ' + s.d + '.'
+      : s.n + '/' + s.d + ' is already in simplest form — nothing goes into both ' + s.n + ' and ' + s.d + '.';
+    panel.innerHTML = '<div class="feedback success" id="feedback">' + (msg ? msg + ' ' : '') + 'That is the fraction.</div>';
+    clearTimeout(successTimer);
+    successTimer = setTimeout(advance, s.trail.length ? 1300 : 1800);
+    return;
+  }
+  if (s.phase === 'div'){
+    el('promptText').innerText = s.trail.length
+      ? s.n + '/' + s.d + ' can still be simplified. Click a number that goes into both ' + s.n + ' and ' + s.d + '.'
+      : 'Now simplify. Click a number that goes into both ' + s.n + ' and ' + s.d + '.';
+    var opts = DIVS.filter(function(k){ return s.d % k === 0; });
+    panel.innerHTML = '<div class="choices">' + opts.map(function(k){ return '<button class="choice-btn" data-k="' + k + '">÷ ' + k + '</button>'; }).join('') + '</div>'
+      + '<div class="feedback" id="feedback"></div>';
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-k]'), function(b){ b.addEventListener('click', function(){ checkDivisor(+b.dataset.k, b); }); });
+  } else {
+    el('promptText').innerText = s.phase === 'top' ? 'Divide the top: ' + s.n + ' ÷ ' + s.k + ' = ?' : 'Now the bottom: ' + s.d + ' ÷ ' + s.k + ' = ?';
+    panel.innerHTML = '<div class="feedback" id="feedback"></div>';
+    wire(el('slotInput'), checkSimpValue);
+  }
+  if (msg){ var fb = el('feedback'); fb.className = 'feedback success'; fb.innerText = msg; }
+}
+function checkDivisor(k, btn){
+  var s = simpS, fb = el('feedback');
+  clearTimeout(successTimer);
+  if (s.n % k === 0){ s.k = k; s.phase = 'top'; wrongCount = 0; renderSimpStep(); return; }
+  missedThis = true; wrongCount++;
+  btn.classList.add('miss'); setTimeout(function(){ btn.classList.remove('miss'); }, 700);
+  var rule = k === 2 ? ' Only even numbers split by 2.' : k === 5 ? ' It has to end in 0 or 5.' : k === 10 ? ' It has to end in 0.' : '';
+  fb.className = wrongCount >= 3 ? 'hint-line' : 'feedback error';
+  fb.innerText = k + ' goes into ' + s.d + ' but not into ' + s.n + '.' + rule + (wrongCount >= 3 ? ' ' + divisorHint(s.n, s.d) : '');
+}
+function checkSimplest(){
+  var s = simpS, fb = el('feedback');
+  clearTimeout(successTimer);
+  if (gcdI(s.n, s.d) === 1){
+    fb.className = 'feedback success';
+    fb.innerText = 'Simplest form! Nothing else goes into both ' + s.n + ' and ' + s.d + '.';
+    el('simplestBtn').disabled = true;
+    successTimer = setTimeout(advance, 1100);
+    return;
+  }
+  missedThis = true; wrongCount++;
+  fb.className = 'feedback error';
+  fb.innerText = 'Not yet — ' + divisorHint(s.n, s.d) + ' Something still goes into both.';
+}
+function checkSimpValue(val, force){
+  var s = simpS, fb = el('feedback'), v = tidyNum(val.trim() || '');
+  clearTimeout(successTimer);
+  if (!val.trim()){ fb.innerText = ''; fb.className = 'feedback'; return; }
+  var a = s.phase === 'top' ? s.n : s.d, target = String(a / s.k);
+  if (v === target){
+    wrongCount = 0;
+    if (s.phase === 'top'){ s.phase = 'bot'; renderSimpStep(); return; }
+    s.trail.push([s.n, s.d, s.k]);
+    s.n /= s.k; s.d /= s.k; s.k = null; s.phase = 'div';
+    renderSimpStep('Nice! Now it is ' + s.n + '/' + s.d + '.');
+    return;
+  }
+  if (val.trim().length >= target.length || force){
+    missedThis = true; wrongCount++;
+    fb.className = wrongCount >= 2 ? 'hint-line' : 'feedback error';
+    fb.innerText = wrongCount >= 2 ? 'How many ' + s.k + 's make ' + a + '? Try ' + s.k + ' × your answer to check.' : 'Not quite — check ' + a + ' ÷ ' + s.k + '.';
+  } else { fb.innerText = ''; fb.className = 'feedback'; }
+}
+
+/* ============================================================
+   Step rendering
+   ============================================================ */
+function renderStep(){
+  renderStepInner();
+  var key = problem.steps[stepIdx].part || '';
+  if (key !== fittedPart){ fittedPart = key; fitProblem(); }
+}
+function renderStepInner(){
+  var step = problem.steps[stepIdx];
+  wrongCount = 0; barState = null;
+  setProgress(stepIdx / problem.steps.length);
+  var parts = []; problem.steps.forEach(function(s){ if (s.part && parts.indexOf(s.part) < 0) parts.push(s.part); });
+  renderHeader(false);
+
+  if (step.kind === 'place'){ renderPlaceStep(step); return; }
+  if (step.kind === 'sub'){ el('inputPanel').innerHTML = '<div class="feedback" id="feedback"></div>'; initPad(step); renderSubStep(); return; }
+  if (step.kind === 'bar'){ renderBarStep(step); return; }
+  if (step.kind === 'simp'){
+    simpS = { n: step.n, d: step.d, k: null, phase: 'div', trail: [] };
+    renderSimpStep(); return;
+  }
+
+  el('promptText').innerText = step.prompt;
+  el('workArea').innerHTML = step.html ? step.html : renderGrid(step.grid);
+  scaleToFit();
+  var panel = el('inputPanel');
+
+  if (step.kind === 'pick'){
+    panel.innerHTML = '<div class="choices">' + step.options.map(function(o){
+      return '<button class="choice-btn" data-v="' + o.val + '">' + o.label + (o.sub ? '<small>' + o.sub + '</small>' : '') + '</button>';
+    }).join('') + '</div><div class="feedback" id="feedback"></div>';
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-v]'), function(b){ b.addEventListener('click', function(){ checkPick(+b.dataset.v, b); }); });
+    return;
+  }
+  if (step.kind === 'hop'){
+    panel.innerHTML = '<div class="feedback" id="feedback"></div>';
+    hopLocked = false;
+    Array.prototype.forEach.call(document.querySelectorAll('#workArea .tapzone'), function(z){
+      var b = +z.getAttribute('data-b');
+      z.addEventListener('click', function(){ checkHop(b, z); });
+      z.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); checkHop(b, z); } });
+    });
+    return;
+  }
+  if (step.kind === 'text' && step.inline){
+    panel.innerHTML = '<div class="feedback" id="feedback"></div>';
+    wire(el('slotInput'));
+    return;
+  }
+  if (step.kind === 'text'){
+    panel.innerHTML = '<div class="answer-row"><input type="text" id="generalInput" class="general-input" autocomplete="off" inputmode="decimal" placeholder="Answer">'
+      + (step.unit ? '<span class="unit-sign">' + step.unit + '</span>' : '') + '</div><div class="feedback" id="feedback"></div>';
+    wire(el('generalInput'));
+    return;
+  }
+  panel.innerHTML = '<div class="feedback" id="feedback"></div>';
+  wire(el('gridInput'));
+}
+
+function wire(input, checker){
+  if (!input) return;
+  var check = checker || checkAnswer;
+  input.addEventListener('input', function(){ check(this.value, false); });
+  input.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); check(this.value, true); } });
+  setTimeout(function(){ try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }, 30);
+}
+
+/* Hints point at the method. */
+function showHint(){
+  var step = problem && !finished && problem.steps[stepIdx], fb = el('feedback');
+  if (!step || !fb) return;
+  var nudge = step.nudge;
+  if (step.kind === 'sub' && padTasks[padIdx] && padTasks[padIdx].type === 'digit') nudge = 'Subtract just this one column, using the boxed value above it if there is one.';
+  if (step.kind === 'simp' && simpS){
+    var s = simpS;
+    if (s.phase !== 'div') nudge = 'How many ' + s.k + 's make ' + (s.phase === 'top' ? s.n : s.d) + '?';
+    else if (gcdI(s.n, s.d) === 1) nudge = 'Try each button in your head. If none goes into both ' + s.n + ' and ' + s.d + ', it is in simplest form.';
+    else nudge = divisorHint(s.n, s.d) + ' Pick a number that goes into both.';
+  }
+  fb.className = 'hint-line';
+  fb.innerText = nudge || 'Work one place value at a time.';
+}
+
+function checkPick(v, btn){
+  var step = problem.steps[stepIdx], fb = el('feedback');
+  clearTimeout(successTimer);
+  if (v === step.correct){
+    fb.className = 'feedback success'; fb.innerText = 'Correct!';
+    Array.prototype.forEach.call(document.querySelectorAll('#inputPanel [data-v]'), function(b){ b.disabled = true; });
+    successTimer = setTimeout(advance, 600);
+    return;
+  }
+  missedThis = true; wrongCount++;
+  btn.classList.add('miss'); setTimeout(function(){ btn.classList.remove('miss'); }, 700);
+  fb.className = wrongCount >= 2 ? 'hint-line' : 'feedback error';
+  fb.innerText = wrongCount >= 2 ? step.nudge : step.wrongMsg(v);
+}
+
+var hopLocked = false;
+function checkHop(b, zone){
+  var step = problem.steps[stepIdx], fb = el('feedback');
+  if (hopLocked || !step || step.kind !== 'hop') return;
+  clearTimeout(successTimer);
+  var right = step.k > 0;
+  if (b === step.nd){
+    hopLocked = true;
+    el('workArea').innerHTML = step.playHtml;
+    scaleToFit();
+    fb.className = 'feedback success';
+    fb.innerText = 'Yes — 2 places to the ' + (right ? 'right' : 'left') + '. ' + (right ? RULE.dp.path : RULE.pd.path) + '.';
+    successTimer = setTimeout(advance, 1700);
+    return;
+  }
+  missedThis = true; wrongCount++;
+  if (zone){ zone.classList.add('miss'); setTimeout(function(){ zone.classList.remove('miss'); }, 700); }
+  fb.className = wrongCount >= 2 ? 'hint-line' : 'feedback error';
+  var moved = b - step.od;
+  if (wrongCount >= 2) fb.innerText = step.nudge;
+  else if ((moved > 0) !== right) fb.innerText = right
+    ? 'Wrong way — a percent is the bigger-looking number (0.5 = 50%), so the point moves right.'
+    : 'Wrong way — a decimal is the smaller-looking number (50% = 0.5), so the point moves left.';
+  else if (Math.abs(moved) === 1) fb.innerText = 'That is one place. Percent means “out of 100”, and 100 has two zeros — move it 2 places.';
+  else fb.innerText = 'That is too far. The point moves exactly 2 places.';
+}
+
+/* ============================================================
+   The repeating bar: drag across the digits that come back
+   ============================================================ */
+var barState = null;
+function renderBarStep(step){
+  el('promptText').innerText = step.prompt + '  (a single digit is a single tap)';
+  if (step.pct){
+    el('workArea').innerHTML = step.html;
+  } else {
+    var g = cloneRows(step.grid);
+    step.cols.forEach(function(col, i){ if (g[0] && g[0].cells[col]) g[0].cells[col].bar = i; });
+    el('workArea').innerHTML = renderGrid(g);
+  }
+  scaleToFit();
+  el('inputPanel').innerHTML = '<div class="feedback" id="feedback"></div>';
+  barState = { a: null, b: null, dragging: false, locked: false };
+}
+document.addEventListener('pointerdown', function(ev){
+  if (!barState || barState.locked) return;
+  var td = ev.target && ev.target.closest ? ev.target.closest('.barcell') : null;
+  if (!td) return;
+  ev.preventDefault();
+  barState.dragging = true;
+  barState.a = barState.b = +td.getAttribute('data-bi');
+  paintBar();
+});
+function barCells(){ return document.querySelectorAll('#workArea .barcell'); }
+function paintBar(){
+  if (!barState || barState.a === null) return;
+  var lo = Math.min(barState.a, barState.b), hi = Math.max(barState.a, barState.b);
+  Array.prototype.forEach.call(barCells(), function(td){ var i = +td.getAttribute('data-bi'); td.classList.toggle('sel', i >= lo && i <= hi); });
+}
+function clearBar(){
+  Array.prototype.forEach.call(barCells(), function(td){ td.classList.remove('sel'); });
+  if (barState){ barState.a = barState.b = null; }
+}
+function commitBar(){
+  var step = problem.steps[stepIdx], fb = el('feedback');
+  var lo = Math.min(barState.a, barState.b), hi = Math.max(barState.a, barState.b);
+  var want0 = step.start, want1 = step.start + step.len - 1;
+  clearTimeout(successTimer);
+  if (lo === want0 && hi === want1){
+    barState.locked = true;
+    fb.className = 'feedback success';
+    fb.innerText = step.len === 1 ? 'That is it — one digit under the bar, repeating forever.' : 'That is it — that block of ' + step.len + ' digits repeats forever.';
+    Array.prototype.forEach.call(barCells(), function(td){
+      var i = +td.getAttribute('data-bi');
+      td.classList.remove('sel');
+      if (i > hi) td.classList.add('vanish'); else if (i >= lo) td.classList.add('barred');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#workArea .bar-ell'), function(e){ e.classList.add('vanish'); });
+    successTimer = setTimeout(advance, 1050);
+    return;
+  }
+  missedThis = true; wrongCount++;
+  fb.className = wrongCount >= 2 ? 'hint-line' : 'feedback error';
+  if (wrongCount >= 2) fb.innerText = step.nudge;
+  else if (hi - lo + 1 > step.len) fb.innerText = 'Too wide — you have barred more than one copy of the block. Bar the shortest block that keeps repeating.';
+  else if (hi - lo + 1 < step.len) fb.innerText = 'Too narrow — look at how many digits go by before the pattern starts over.';
+  else fb.innerText = 'Right length, wrong place — start the bar at the first digit of the repeating block.';
+  successTimer = setTimeout(clearBar, 700);
+}
+document.addEventListener('pointermove', function(ev){
+  if (!barState || !barState.dragging) return;
+  ev.preventDefault();
+  var over = document.elementFromPoint(ev.clientX, ev.clientY);
+  var td = over && over.closest ? over.closest('.barcell') : null;
+  if (td){ barState.b = +td.getAttribute('data-bi'); paintBar(); }
+}, { passive: false });
+document.addEventListener('pointerup', function(){
+  if (!barState || !barState.dragging) return;
+  barState.dragging = false;
+  if (barState.a !== null) commitBar();
+});
+
+function checkAnswer(val, force){
+  var step = problem.steps[stepIdx], v = val.trim(), fb = el('feedback');
+  if (step.unit) v = v.replace(/[%\s…]/g, '').replace(/\.{2,}$/, '');
+  clearTimeout(successTimer);
+  if (v === ''){ fb.innerText = ''; fb.className = 'feedback'; return; }
+  var targets = step.answers;
+  var maxLen = Math.max.apply(null, targets.map(function(a){ return a.length; }));
+  if (step.accept ? step.accept(v) : targets.indexOf(v) >= 0){
+    fb.className = 'feedback success'; fb.innerText = 'Correct!';
+    var box = el('slotInput') || el('generalInput') || el('gridInput');
+    if (box){ box.readOnly = true; box.classList.add('right'); }
+    successTimer = setTimeout(advance, 420);
+    return;
+  }
+  if (v.length >= maxLen || force){
+    missedThis = true; wrongCount++;
+    fb.className = wrongCount >= 3 && step.nudge ? 'hint-line' : 'feedback error';
+    fb.innerText = wrongCount >= 3 && step.nudge ? step.nudge : (step.wrongMsg ? step.wrongMsg(v) : 'Not quite — try again.');
+  } else { fb.innerText = ''; fb.className = 'feedback'; }
+}
+
+function advance(){
+  var step = problem.steps[stepIdx];
+  if (step && step.reveal){ problem.known[step.reveal] = true; renderHeader(false); }
+  stepIdx++;
+  if (stepIdx >= problem.steps.length) finish(); else renderStep();
+}
+
+function finishWorkHtml(){
+  var P = problem, W = P.W, rem = P.pctValue, model = '';
+  if (W){ model += deckSVG(W); if (rem > 1e-9) model += '<span class="rplus">+</span>'; }
+  if (rem > 1e-9 || !W) model += gridSVG(rem);
+  var remTxt = P.rep ? P.pctHtml : tidyNum(String(Math.round(rem * 1000) / 1000));
+  return '<div class="recap"><div class="rmodel">' + model + '</div><div>'
+    + '<div class="rline"><span class="k-f">' + P.fracHtml + '</span><span class="op">=</span><span class="k-d">' + P.decHtml + '</span><span class="op">=</span><span class="k-p">' + P.pctHtml + '%</span></div>'
+    + '<div class="rcap">' + (W ? W + ' whole' + (W > 1 ? 's' : '') + ' + ' : '') + remTxt + ' out of 100</div></div></div>';
+}
+function finish(){
+  if (setOn){ setResults[setIdx] = missedThis ? 'miss' : 'ok'; renderSetBar(); if (allDone() && !TI.auto){ TI.auto = true; setTimeout(openTurnIn, 1400); } }
+  finished = true;
+  setProgress(1);
+  solved++;
+  problem.known = { f: true, d: true, p: true };
+  renderHeader(true);
+  renderLife(true);
+
+  el('promptText').innerText = missedThis ? '👏 Finished! All three forms are the same amount.' : '🎉 Perfect run! All three forms are the same amount.';
+  el('workArea').innerHTML = finishWorkHtml();
+  el('inputPanel').innerHTML = setOn ? setNavButtons(false) : '<button class="next-btn" onclick="newProblem()">Next problem</button><div class="tiny">or press Enter</div>';
+  fittedPart = '#finish'; fitProblem();
+}
+document.addEventListener('keydown', function(e){
+  if (TI && TI.open) return;
+  if (e.key === 'Enter' && finished){ e.preventDefault(); newProblem(); }
+});
+
+
+/* ---------- turning it in (Google Form) ----------
+   The same Google Form as the other drills: student code, number done, drill name.
+   Students can turn in early, any time, as many times as they want; each time sends what's done so far. */
+var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScLjdoG75r1XORoNx4v6u-1TEzXcuQoJqQIvbbEmD_QlFFzmA/formResponse';
+var DRILL_NAME = 'Fractions, Decimals, Percents (24)';
+var CODE_KEY = 'studyguide3-student-code';
+var TI = { code: '', sent: null, pending: null, sending: false, note: '', open: false, auto: false };
+try { TI.code = localStorage.getItem(CODE_KEY) || ''; } catch (e) {}
+function saveCode(){ try { localStorage.setItem(CODE_KEY, TI.code); } catch (e) {} }
+function escH(v){ return String(v).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function openTurnIn(){ if (TI.open) return; TI.open = true; TI.note = ''; el('turnBtn').textContent = 'Back to the questions'; renderTurnIn(); }
+function closeTurnIn(){
+  TI.open = false;
+  var m = el('tiModal'); if (m) m.remove();
+  el('turnBtn').textContent = 'Turn in';
+  var box = el('slotInput') || el('gridInput'); if (box && !box.readOnly){ try { box.focus({ preventScroll: true }); } catch (e) {} }
+}
+function renderTurnIn(){
+  var m = el('tiModal');
+  if (!m){ m = document.createElement('div'); m.id = 'tiModal'; m.className = 'ti-modal'; document.body.appendChild(m); }
+  var n = doneCount(), text = DRILL_NAME + ': ' + n, more = TI.sent !== null && TI.sent !== text, showForm = TI.sent === null || more;
+  var chips = '';
+  for (var i = 0; i < SET_SIZE; i++){
+    var P = setProblems[i], r = setResults[i];
+    var val = P ? (P.given === 'f' ? P.fracText : P.given === 'd' ? P.decText : P.pctText + '%') : '';
+    chips += '<button type="button" class="ti-q' + (r ? ' done' : '') + '" data-i="' + i + '" title="' + escH(r ? val + ': done' : val + ': not done yet, tap to go there') + '">' + (i + 1) + '</button>';
+  }
+  m.innerHTML = '<section class="ti-card" role="dialog" aria-modal="true" aria-labelledby="ti-title">'
+    + '<h2 id="ti-title">Turn in</h2>'
+    + '<p class="ti-sub">You’ve done <b>' + n + '</b> of ' + SET_SIZE + ' questions.' + (n < SET_SIZE ? ' Tap a gray number to go do it.' : ' Nice work!') + '</p>'
+    + '<div class="ti-grid">' + chips + '</div>'
+    + '<div class="ti-legend"><span><span class="ti-q done">&#10003;</span>done</span><span><span class="ti-q"></span>not yet</span></div>'
+    + '<iframe name="ti_frame" id="ti_frame" title="Sending" style="display:none"></iframe>'
+    + '<form id="tiForm" action="' + FORM_URL + '" method="POST" target="ti_frame"' + (showForm ? '' : ' hidden') + '>'
+    +   '<div class="ti-warn">Type your <b>student code</b> carefully. Double-check it before you submit.</div>'
+    +   '<label for="tiCode">Student code</label>'
+    +   '<input type="text" id="tiCode" placeholder="Your code" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="' + escH(TI.code) + '">'
+    +   '<input type="hidden" id="tiFCode" name="entry.1999309314" value="">'
+    +   '<input type="hidden" id="tiFScore" name="entry.1276394101" value="">'
+    +   '<input type="hidden" id="tiFDrill" name="entry.582215829" value="">'
+    +   '<button type="submit" class="ti-btn primary" id="tiSubmit">' + (more ? 'Send updated results' : 'Submit results') + '</button>'
+    + '</form>'
+    + '<p class="ti-feedback" id="tiFeedback">' + (TI.note || (more ? 'You turned in before. Send again to update your results.' : '')) + '</p>'
+    + '<div><button type="button" class="ti-btn" id="tiBack">Back to the questions</button></div>'
+    + '</section>';
+  Array.prototype.forEach.call(m.querySelectorAll('.ti-grid .ti-q'), function(b){ b.onclick = function(){ closeTurnIn(); openQuestion(+b.dataset.i); }; });
+  el('tiCode').addEventListener('input', function(e){ var t = e.target, v = t.value.replace(/\s+/g, ''); if (v !== t.value) t.value = v; TI.code = v; saveCode(); });
+  el('ti_frame').addEventListener('load', function(){
+    if (!TI.sending) return;
+    TI.sending = false; TI.sent = TI.pending;
+    TI.note = '<span class="ok">Submitted. Your teacher has your results.</span>';
+    renderTurnIn();
+  });
+  el('tiForm').addEventListener('submit', function(){
+    var code = el('tiCode').value.trim().toUpperCase();
+    el('tiFCode').value = code; el('tiFScore').value = String(doneCount()); el('tiFDrill').value = DRILL_NAME;
+    TI.code = code; saveCode(); TI.pending = DRILL_NAME + ': ' + doneCount(); TI.sending = true;
+    el('tiFeedback').textContent = 'Sending…';
+  });
+  el('tiBack').onclick = closeTurnIn;
+  m.onclick = function(e){ if (e.target === m) closeTurnIn(); };
+  if (showForm) setTimeout(function(){ var f = TI.code ? el('tiSubmit') : el('tiCode'); if (f) f.focus(); }, 50);
+}
+el('turnBtn').addEventListener('click', function(){ if (TI.open) closeTurnIn(); else openTurnIn(); });
+document.addEventListener('keydown', function(e){ if (TI.open && e.key === 'Escape') closeTurnIn(); });
+
+level = 'set';
+renderLevels();
+startSet();
+</script>
+</body>
+</html>
